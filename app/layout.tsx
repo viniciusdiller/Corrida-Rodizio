@@ -123,6 +123,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
+    <meta name="google-site-verification" content="IpMXo8cnSawrDos5RbfLQEHrWBZpDIMFApnjHCBW0lY" />
       <body
         className={`${_geist.variable} ${_geistMono.variable} font-sans antialiased`}
       >
