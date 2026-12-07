@@ -37,10 +37,15 @@ export function JoinRaceForm({
   return (
     <div
       data-tour="home-join-form"
-      className="space-y-6 animate-in fade-in slide-in-from-left-4"
+      className="space-y-5 motion-safe:animate-in motion-safe:fade-in sm:space-y-6"
     >
-      <button
+      <Button
         type="button"
+        variant="outline"
+        role="switch"
+        aria-checked={isSpectator}
+        aria-labelledby="spectator-label"
+        aria-describedby="spectator-details"
         onClick={() => setIsSpectator(!isSpectator)}
         className={`flex items-center justify-between w-full p-4 rounded-xl border transition-all ${
           isSpectator
@@ -49,13 +54,14 @@ export function JoinRaceForm({
         }`}
       >
         <div className="text-left">
-          <p className="text-sm font-bold">{t.home.enter_spectator}</p>
-          <p className="text-[10px] text-muted-foreground uppercase">
+          <p id="spectator-label" className="text-sm font-bold">{t.home.enter_spectator}</p>
+          <p id="spectator-details" className="mt-1 text-xs font-medium text-muted-foreground">
             {t.home.spectator_desc}
           </p>
         </div>
         <div
-          className={`w-10 h-6 rounded-full relative ${
+          aria-hidden="true"
+          className={`w-10 h-6 shrink-0 rounded-full relative ${
             isSpectator ? "bg-primary" : "bg-muted"
           }`}
         >
@@ -65,7 +71,7 @@ export function JoinRaceForm({
             }`}
           />
         </div>
-      </button>
+      </Button>
 
       {!isSpectator && (
         <div className="space-y-3">
@@ -81,7 +87,7 @@ export function JoinRaceForm({
             value={playerName}
             onChange={(e) => setPlayerName(e.target.value)}
             maxLength={20}
-            className="bg-background/50 h-14 text-lg font-medium"
+            className="h-12 bg-background/50 text-base font-medium"
           />
         </div>
       )}
@@ -99,7 +105,9 @@ export function JoinRaceForm({
             placeholder={t.home.room_code_placeholder}
             value={roomCode}
             onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-            className="pl-12 h-14 text-2xl font-black uppercase border-primary/20"
+            className="h-12 border-primary/35 pl-12 font-mono text-lg font-bold tracking-widest uppercase"
+            autoCapitalize="characters"
+            spellCheck={false}
             maxLength={5}
           />
         </div>
@@ -112,7 +120,7 @@ export function JoinRaceForm({
           id="terms-join"
           checked={agreed}
           onChange={(e) => setAgreed(e.target.checked)}
-          className="mt-1 h-4 w-4 rounded border-primary text-primary focus:ring-primary accent-primary cursor-pointer"
+          className="mt-0.5 size-4 shrink-0 rounded border-primary text-primary focus:ring-primary accent-primary cursor-pointer"
         />
         <label
           htmlFor="terms-join"
@@ -157,8 +165,8 @@ export function JoinRaceForm({
           )}
         </Button>
         <Button
-          variant="ghost"
-          className="w-full text-muted-foreground cursor-pointer"
+          variant="outline"
+          className="min-h-11 w-full font-semibold"
           onClick={onBack}
         >
           {t.common.back}

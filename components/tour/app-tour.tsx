@@ -762,14 +762,15 @@ export function AppTour({
 
   return (
     <>
-      {showButton && !isRunning && (
-        <div className="fixed bottom-6 right-4 z-[55] sm:right-6">
+      {showButton && !isRunning && !flow && !accountFlow && (
+        <div className="mx-auto mt-3 flex max-w-xl justify-center">
           <Button
             type="button"
             onClick={handleStart}
-            className="h-14 rounded-full bg-gradient-to-r from-primary via-orange-500 to-amber-500 px-5 text-sm font-black uppercase tracking-[0.16em] text-white shadow-[0_20px_50px_rgba(234,88,12,0.35)] animate-bounce"
+            variant="ghost"
+            className="min-h-11 rounded-full border-transparent px-4 text-sm font-semibold text-muted-foreground"
           >
-            <Sparkles className="mr-2 h-4 w-4" />
+            <Sparkles className="size-4 text-primary" aria-hidden="true" />
             {ui.button}
           </Button>
         </div>

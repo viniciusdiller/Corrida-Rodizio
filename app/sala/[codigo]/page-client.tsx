@@ -1778,7 +1778,7 @@ export default function RoomPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 via-background to-orange-100 dark:from-black dark:via-zinc-950 dark:to-[#12061a] p-4 md:p-8 text-[15px] md:text-base">
+    <div className="min-h-screen bg-gradient-to-b from-orange-50 via-background to-orange-100 dark:from-black dark:via-zinc-950 dark:to-[#12061a] p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] text-[15px] md:px-8 md:pt-8 md:text-base">
       <div className="mx-auto max-w-2xl space-y-6">
         <RoomHeader
           onExit={() => router.push("/")}
@@ -2154,7 +2154,7 @@ export default function RoomPage() {
           />
           <Button
             size="icon"
-            className={`relative h-14 w-14 overflow-hidden rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/90 via-primary to-primary/70 text-white shadow-[0_16px_35px_rgba(0,0,0,0.22)] backdrop-blur transition-all duration-200 hover:scale-105 active:scale-95 ${
+            className={`relative h-14 w-14 overflow-hidden rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/90 via-primary to-primary/85 text-primary-foreground shadow-[0_16px_35px_rgba(0,0,0,0.22)] backdrop-blur transition-all duration-200 hover:scale-105 active:scale-95 ${
               isAddCooldownActive || isUploadingPhoto
                 ? "opacity-50 grayscale"
                 : ""

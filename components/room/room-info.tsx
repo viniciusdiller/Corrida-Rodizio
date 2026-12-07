@@ -39,9 +39,9 @@ export function RoomInfo({
 
   return (
     <div className="space-y-2 py-2 sm:space-y-3 sm:py-3">
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex items-center gap-3">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-card shadow-xl border border-muted sm:w-20 sm:h-20 sm:rounded-3xl">
+          <div className="inline-flex shrink-0 items-center justify-center w-14 h-14 rounded-2xl bg-card shadow-xl border border-muted sm:w-20 sm:h-20 sm:rounded-3xl">
             <FoodIcon
               type={race.food_type}
               className="h-7 w-7 text-primary sm:h-10 sm:w-10"
@@ -69,7 +69,8 @@ export function RoomInfo({
             size="icon"
             variant="ghost"
             onClick={onCopyCode}
-            className="h-9 w-9 rounded-xl border border-muted/50 bg-background/80 hover:cursor-pointer"
+            className="size-11 rounded-xl border border-muted/50 bg-background/80 hover:cursor-pointer"
+            aria-label={copied ? t.common.copied : t.room.copy_link}
           >
             {copied ? (
               <Check className="h-4 w-4 text-green-500" />
@@ -82,7 +83,7 @@ export function RoomInfo({
               size="icon"
               variant="ghost"
               onClick={onOpenQrCode}
-              className="h-9 w-9 rounded-xl border border-muted/50 bg-background/80 hover:cursor-pointer"
+              className="size-11 rounded-xl border border-muted/50 bg-background/80 hover:cursor-pointer"
               aria-label={qrLabel}
               title={qrLabel}
             >

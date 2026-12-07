@@ -12,11 +12,11 @@ export function StartActions({ onSetFlow }: StartActionsProps) {
   return (
     <div
       data-tour="home-start-actions"
-      className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-500"
+      className="grid gap-3 motion-safe:animate-in motion-safe:fade-in"
     >
       <Button
         size="lg"
-        className="w-full h-14 rounded-xl font-bold text-lg shadow-xl shadow-primary/20 transition-all hover:translate-y-0.5px active:scale-95"
+        className="min-h-14 w-full text-base font-bold shadow-lg shadow-primary/15 sm:text-lg"
         onClick={() => onSetFlow("create")}
       >
         {t.home.create_race}
@@ -24,7 +24,7 @@ export function StartActions({ onSetFlow }: StartActionsProps) {
       </Button>
       <Button
         variant="outline"
-        className="w-full h-14 rounded-xl font-semibold text-muted-foreground hover:text-primary border-muted"
+        className="min-h-12 w-full border-border/70 text-sm font-semibold"
         onClick={() => onSetFlow("join")}
       >
         {t.home.join_race}

@@ -1469,8 +1469,8 @@ export default function Home() {
             }
           />
 
-          <Card className="border-none shadow-2xl shadow-black/5 bg-card/80 backdrop-blur-md">
-            <CardContent className="pt-0 space-y-6">
+          <Card className="rounded-2xl border-border/45 bg-card/90 py-4 shadow-xl shadow-black/5 sm:py-6 dark:shadow-black/25">
+            <CardContent className="space-y-4 px-4 sm:space-y-5 sm:px-6">
               {!flow && (
                 <AccountSection
                   loginCode={loginCode}
@@ -1599,7 +1599,7 @@ export default function Home() {
         loginCode={loginCode}
       />
       <HomeInfoSection />
-      <footer className="mt-8 mb-4 space-y-3 text-center text-[10px] text-muted-foreground/60 uppercase font-medium tracking-widest">
+      <footer className="mt-8 mb-4 space-y-3 text-center text-[10px] text-muted-foreground uppercase font-medium tracking-wider">
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <Link
             href="/terms"

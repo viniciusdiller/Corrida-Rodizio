@@ -14,11 +14,11 @@ export function HomeHeader({
   accountPill,
   onOpenAccountMenu,
 }: HomeHeaderProps) {
-  const logoSize = isCompact ? "h-28 md:h-32" : "h-44 md:h-56";
+  const logoSize = isCompact ? "h-24 sm:h-28 md:h-32" : "h-40 sm:h-44 md:h-56";
 
   return (
     <div className="text-center transition-all duration-300">
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-4 md:pt-6">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 pt-2 sm:pt-4 md:pt-6">
         <div className="min-w-0">{accountPill}</div>
         <div className="flex items-center gap-2">
           <LanguageToggle />
@@ -26,29 +26,23 @@ export function HomeHeader({
           <NotificationCenter onOpenAccountMenu={onOpenAccountMenu} />
         </div>
       </div>
-      <div
-        className={`transition-all duration-300 ${
-          isCompact ? "space-y-1 -mt-6 md:mt-0" : "space-y-4 -mt-6 md:mt-0"
-        } mt-4`}
-      >
+      <div className="mt-2 sm:mt-3">
         <div className="flex flex-col items-center">
           <img
             src="/logo-big-light.png"
             alt="Rodizio Race"
-            className={`block dark:hidden w-auto ${logoSize} transition-all duration-300`}
+            className={`block dark:hidden w-auto max-w-full object-contain ${logoSize}`}
           />
           <img
             src="/logo-big-dark.png"
             alt="Rodizio Race"
-            className={`hidden dark:block w-auto ${logoSize} transition-all duration-300`}
+            className={`hidden dark:block w-auto max-w-full object-contain ${logoSize}`}
           />
-          <p
-            className={`text-muted-foreground font-medium uppercase tracking-widest text-sm md:text-base transition-all duration-300 ${
-              isCompact ? "opacity-0 h-0 overflow-hidden" : "opacity-100"
-            }`}
-          >
-            {"A elite da comilan\u00e7a competitiva"}
-          </p>
+          {!isCompact && (
+            <p className="mt-1 text-balance text-xs font-semibold tracking-wider text-muted-foreground uppercase sm:text-sm">
+              A elite da comilança competitiva
+            </p>
+          )}
         </div>
       </div>
     </div>
