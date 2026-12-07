@@ -1823,8 +1823,7 @@ export default function RoomPage() {
   }
 
   return (
-    <main className="flex h-dvh flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-3 sm:px-6 sm:pt-5">
+    <main className="min-h-screen px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pt-5">
       <div className="mx-auto max-w-3xl space-y-4 sm:space-y-5">
         <AppToolbar
           onOpenAccountMenu={loggedUsername ? toggleAccountOverlay : undefined}
@@ -2133,47 +2132,59 @@ export default function RoomPage() {
         )}
       </div>
 
-      </div>
-      <footer className="shrink-0 border-t border-border bg-card px-4 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-6">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+      {currentParticipant && (
+        <div className="fixed right-6 flex flex-col items-end gap-2 pb-[env(safe-area-inset-bottom)] bottom-6 z-50">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={handlePhotoSelected}
+          />
           <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.replace("/")}
-            className="min-h-11"
+            size="icon"
+            className={`relative h-14 w-14 overflow-hidden rounded-2xl border border-primary/40 text-primary-foreground shadow-lg ${
+              isAddCooldownActive || isUploadingPhoto
+                ? "opacity-50 grayscale"
+                : ""
+            }`}
+            onClick={(event) => handleUpdateCount(currentParticipant.id, 1, event)}
+            aria-label={`+1 · ${isPhotoRequired ? t.room.add_item_with_photo : t.room.add_item}`}
+            disabled={isUploadingPhoto}
           >
-            <LogOut aria-hidden="true" />
-            {t.common.exit}
-          </Button>
-          {currentParticipant && (
-            <>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                onChange={handlePhotoSelected}
+            {isAddCooldownActive && (
+              <span
+                className="pointer-events-none absolute inset-0 bg-white/20 cooldown-fill"
+                style={{ "--cooldown-duration": `${addCooldownMs}ms` }}
               />
-              <Button
-                type="button"
-                className={`relative min-h-11 min-w-32 overflow-hidden ${isAddCooldownActive || isUploadingPhoto ? "opacity-65" : ""}`}
-                onClick={(event) => handleUpdateCount(currentParticipant.id, 1, event)}
-                aria-label={`+1 · ${isPhotoRequired ? t.room.add_item_with_photo : t.room.add_item}`}
-                disabled={isUploadingPhoto}
-              >
-                {isAddCooldownActive && (
-                  <span className="pointer-events-none absolute inset-0 bg-white/20 cooldown-fill" />
-                )}
-                {isPhotoRequired && (photoSendStatus === "success"
-                  ? <Check aria-hidden="true" />
-                  : <Camera aria-hidden="true" />)}
-                <span className="relative">+1 {getItemLabel(1)}</span>
-              </Button>
-            </>
-          )}
+            )}
+            {isPhotoRequired ? (
+              <div className="relative z-10 flex flex-col items-center leading-none">
+                {photoSendStatus === "success"
+                  ? <Check aria-hidden="true" className="h-5 w-5" />
+                  : <Camera aria-hidden="true" className="h-5 w-5" />}
+                <span className="text-[10px] font-black">+1</span>
+              </div>
+            ) : (
+              <span className="relative z-10 text-lg font-black leading-none">
+                +1
+              </span>
+            )}
+          </Button>
         </div>
-      </footer>
+      )}
+
+      <div className="fixed left-4 bottom-4 sm:left-6 sm:bottom-6 pb-[env(safe-area-inset-bottom)] z-40">
+        <Button
+          variant="outline"
+          onClick={() => router.replace("/")}
+          className="rounded-xl font-semibold gap-2 shadow-sm bg-background/90 backdrop-blur"
+        >
+          <LogOut aria-hidden="true" className="h-4 w-4" />
+          {t.common.exit}
+        </Button>
+      </div>
 
       {/* OVERLAYS E MODAIS (Settings, Logout, etc) */}
       {removeTarget && (
