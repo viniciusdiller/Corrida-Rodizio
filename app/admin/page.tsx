@@ -1,6 +1,9 @@
 ﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { StatisticsDashboard, UserStatistics } from "@/components/admin/statistics-dashboard";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Flag } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,16 +27,6 @@ type AdminUser = {
   promoPermissions: string[];
   unlockedPremiumAvatars: string[];
   premiumAvatarClaimCredits: number;
-};
-
-type AdminStats = {
-  raceCount: number;
-  activeRacesCount: number;
-  playersWithoutAccountCount: number;
-  accountCount: number;
-  totalItemsCount: number;
-  photoCount: number;
-  lastActivityAt: string | null;
 };
 
 type AdminNotificationTarget =
@@ -68,16 +61,6 @@ type AdminCampaign = {
 };
 
 type AdminTab = "statistics" | "user_management" | "notifications";
-
-const EMPTY_STATS: AdminStats = {
-  raceCount: 0,
-  activeRacesCount: 0,
-  playersWithoutAccountCount: 0,
-  accountCount: 0,
-  totalItemsCount: 0,
-  photoCount: 0,
-  lastActivityAt: null,
-};
 
 const notificationTargetOptions: Array<{
   label: string;
@@ -120,8 +103,6 @@ export default function AdminPage() {
   const [isSearching, setIsSearching] = useState(false);
   const [user, setUser] = useState<AdminUser | null>(null);
   const [userError, setUserError] = useState<string | null>(null);
-  const [stats, setStats] = useState<AdminStats>(EMPTY_STATS);
-  const [isLoadingStats, setIsLoadingStats] = useState(false);
   const [campaigns, setCampaigns] = useState<AdminCampaign[]>([]);
   const [isLoadingCampaigns, setIsLoadingCampaigns] = useState(false);
   const [composerTitle, setComposerTitle] = useState("");
@@ -244,48 +225,6 @@ export default function AdminPage() {
       loadUsernames();
     }
   }, [isAuthenticated]);
-
-  useEffect(() => {
-    const loadStats = async () => {
-      setIsLoadingStats(true);
-
-      try {
-        const params = new URLSearchParams();
-        if (user?.username) {
-          params.set("username", user.username);
-        }
-
-        const response = await fetch(`/api/admin/stats?${params.toString()}`);
-        if (!response.ok) {
-          setStats(EMPTY_STATS);
-          return;
-        }
-
-        const data = await response.json().catch(() => ({}));
-        setStats({
-          raceCount: Number(data?.raceCount ?? 0),
-          activeRacesCount: Number(data?.activeRacesCount ?? 0),
-          playersWithoutAccountCount: Number(data?.playersWithoutAccountCount ?? 0),
-          accountCount: Number(data?.accountCount ?? 0),
-          totalItemsCount: Number(data?.totalItemsCount ?? 0),
-          photoCount: Number(data?.photoCount ?? 0),
-          lastActivityAt:
-            typeof data?.lastActivityAt === "string" || data?.lastActivityAt === null
-              ? data.lastActivityAt
-              : null,
-        });
-      } finally {
-        setIsLoadingStats(false);
-      }
-    };
-
-    if (isAuthenticated) {
-      loadStats();
-      return;
-    }
-
-    setStats(EMPTY_STATS);
-  }, [isAuthenticated, user]);
 
   useEffect(() => {
     const loadAvatars = async () => {
@@ -445,18 +384,7 @@ export default function AdminPage() {
     }
   };
 
-  const formatLastActivity = (value: string | null) => {
-    if (!value) {
-      return "No activity yet";
-    }
 
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) {
-      return "No activity yet";
-    }
-
-    return date.toLocaleString();
-  };
 
   const formatCampaignDate = (value: string | null) => {
     if (!value) return "Not set";
@@ -946,27 +874,31 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,var(--tw-gradient-stops))] from-orange-100/50 via-background to-background dark:from-purple-950/50 dark:via-black dark:to-black px-6 pb-12 pt-8">
-      <div className="mx-auto max-w-2xl space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-black uppercase tracking-[0.2em] text-foreground">
-            Admin Console
-          </h1>
-          {isAuthenticated && (
-            <Button variant="outline" onClick={handleLogout}>
-              Logout
-            </Button>
-          )}
-        </div>
+    <div className="min-h-screen bg-gradient-to-b from-muted/55 to-background px-4 pb-12 pt-6 sm:px-8 sm:pt-8">
+      <div className={`mx-auto space-y-6 ${!isAuthenticated ? "max-w-md" : activeTab === "statistics" ? "max-w-6xl" : "max-w-3xl"}`}>
+        <header className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary sm:size-11">
+              <Flag className="size-4 sm:size-5" aria-hidden="true" />
+            </div>
+            <h1 className="text-lg font-bold tracking-tight sm:text-2xl">Admin Console</h1>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            {isAuthenticated && <Button variant="outline" onClick={handleLogout}>Logout</Button>}
+          </div>
+        </header>
 
         {!isAuthenticated ? (
           <Card className="border-none shadow-2xl shadow-black/5 bg-card/80 backdrop-blur-md">
             <CardContent className="pt-6 space-y-4">
               <div className="space-y-2">
-                <Label className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">
+                <Label htmlFor="admin-password" className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">
                   Admin Password
                 </Label>
                 <Input
+                  id="admin-password"
+                  autoComplete="current-password"
                   type="password"
                   value={loginPassword}
                   onChange={(event) => setLoginPassword(event.target.value)}
@@ -986,140 +918,69 @@ export default function AdminPage() {
           </Card>
         ) : (
           <>
-            <div className="flex flex-wrap gap-2">
+            <nav className="flex flex-wrap gap-1.5 border-b border-border/70 pb-3" aria-label="Admin sections">
               {[
-                { label: "Statistics", value: "statistics" as const },
+                { label: "Overview", value: "statistics" as const },
                 { label: "User management", value: "user_management" as const },
                 { label: "Notifications", value: "notifications" as const },
               ].map((tab) => (
                 <Button
                   key={tab.value}
                   type="button"
-                  variant={activeTab === tab.value ? "default" : "outline"}
-                  className="rounded-full"
+                  aria-pressed={activeTab === tab.value}
+                  variant={activeTab === tab.value ? "secondary" : "ghost"}
+                  className="rounded-xl border-transparent px-2.5 sm:px-4"
                   onClick={() => setActiveTab(tab.value)}
                 >
                   {tab.label}
                 </Button>
               ))}
-            </div>
+            </nav>
 
-            {activeTab !== "notifications" ? (
-            <Card className="border-none shadow-2xl shadow-black/5 bg-card/80 backdrop-blur-md">
-              <CardContent className="pt-6 space-y-4">
-                <div className="space-y-2">
-                  {activeTab === "statistics" ? (
-                    <>
-                      <div className="flex items-center justify-between gap-2">
-                        <Label className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">
-                          {user ? `Statistics (${user.username})` : "Global Statistics"}
-                        </Label>
-                        {isLoadingStats && (
-                          <span className="text-xs text-muted-foreground">Loading...</span>
-                        )}
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-                        <div className="rounded-md border border-muted px-3 py-2">
-                          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                            Races
-                          </p>
-                          <p className="text-lg font-black">{stats.raceCount}</p>
-                        </div>
-                        <div className="rounded-md border border-muted px-3 py-2">
-                          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                            Active races
-                          </p>
-                          <p className="text-lg font-black">{stats.activeRacesCount}</p>
-                        </div>
-                        <div className="rounded-md border border-muted px-3 py-2">
-                          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                            Players (without account)
-                          </p>
-                          <p className="text-lg font-black">{stats.playersWithoutAccountCount}</p>
-                        </div>
-                        <div className="rounded-md border border-muted px-3 py-2">
-                          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                            Accounts
-                          </p>
-                          <p className="text-lg font-black">{stats.accountCount}</p>
-                        </div>
-                        <div className="rounded-md border border-muted px-3 py-2">
-                          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                            Slices / parts total
-                          </p>
-                          <p className="text-lg font-black">{stats.totalItemsCount}</p>
-                        </div>
-                        <div className="rounded-md border border-muted px-3 py-2">
-                          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                            Photos taken
-                          </p>
-                          <p className="text-lg font-black">{stats.photoCount}</p>
-                        </div>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        Last activity: {formatLastActivity(stats.lastActivityAt)}
-                      </p>
-                    </>
-                  ) : null}
+            {activeTab === "statistics" && <StatisticsDashboard />}
 
-                  {activeTab === "user_management" ? (
-                    <>
-                      <Label className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">
-                        Search User
-                      </Label>
-                      <div className="flex flex-col gap-2">
-                        <select
-                          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                          value={searchInput}
-                          onChange={(event) => setSearchInput(event.target.value)}
-                        >
-                          <option value="">Select a user...</option>
-                          {allUsernames.map((username) => (
-                            <option key={username} value={username}>
-                              {username}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="flex flex-col gap-2 md:flex-row">
-                        <Input
-                          value={searchInput}
-                          onChange={(event) => setSearchInput(event.target.value)}
-                          placeholder="USERNAME"
-                          list="admin-usernames"
-                        />
-                        <datalist id="admin-usernames">
-                          {allUsernames.map((username) => (
-                            <option key={username} value={username} />
-                          ))}
-                        </datalist>
-                        <Button
-                          onClick={loadUser}
-                          disabled={isSearching}
-                          className="md:w-32"
-                        >
-                          {isSearching ? "Searching..." : "Search"}
-                        </Button>
-                        <Button
-                          variant="outline"
-                          onClick={() => {
-                            setUser(null);
-                            setSearchInput("");
-                            setUserError(null);
-                          }}
-                        >
-                          Clear
-                        </Button>
-                      </div>
-                    </>
-                  ) : null}
-                </div>
-                {userError && (
-                  <p className="text-xs text-destructive">{userError}</p>
-                )}
-              </CardContent>
-            </Card>
-            ) : null}
+            {activeTab === "user_management" && (
+              <Card className="rounded-2xl border-border/65 bg-card shadow-sm">
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="admin-user-select" className="text-sm font-semibold">Find a user</Label>
+                    <select
+                      id="admin-user-select"
+                      className="min-h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                      value={searchInput}
+                      onChange={(event) => setSearchInput(event.target.value)}
+                    >
+                      <option value="">Select a user...</option>
+                      {allUsernames.map((username) => <option key={username} value={username}>{username}</option>)}
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Input
+                      aria-label="Username"
+                      value={searchInput}
+                      onChange={(event) => setSearchInput(event.target.value)}
+                      onKeyDown={(event) => { if (event.key === "Enter" && !isSearching) void loadUser(); }}
+                      placeholder="USERNAME"
+                      list="admin-usernames"
+                    />
+                    <datalist id="admin-usernames">
+                      {allUsernames.map((username) => <option key={username} value={username} />)}
+                    </datalist>
+                    <Button onClick={loadUser} disabled={isSearching || !searchInput.trim()} className="sm:w-28">
+                      {isSearching ? "Searching..." : "Search"}
+                    </Button>
+                    <Button variant="outline" onClick={() => {
+                      setUser(null);
+                      setSearchInput("");
+                      setUserError(null);
+                    }}>
+                      Clear
+                    </Button>
+                  </div>
+                  {userError && <p className="text-sm text-destructive" role="alert">{userError}</p>}
+                </CardContent>
+              </Card>
+            )}
 
             {activeTab === "notifications" ? (
             <Card className="border-none shadow-2xl shadow-black/5 bg-card/80 backdrop-blur-md">
@@ -1694,6 +1555,8 @@ export default function AdminPage() {
                       {user.isPremium ? "Premium" : "Standard"}
                     </Badge>
                   </div>
+
+                  <UserStatistics key={user.username} username={user.username} />
 
                   <div className="flex flex-wrap gap-2">
                     <Button

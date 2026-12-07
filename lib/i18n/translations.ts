@@ -432,6 +432,7 @@ export const translations = {
           title: "Cookies e tecnologias de rastreamento",
           content: [
             "Utilizamos cookies para armazenar preferências do usuário e otimizar a navegação.",
+            "Contamos visualizações de páginas públicas por dia e por categoria, sem armazenar identificadores de visitantes, códigos de salas ou endereços IP nesse contador.",
             "Cookies podem ser utilizados por parceiros terceiros, incluindo o Google, para exibir anúncios personalizados com base nas visitas anteriores do usuário a este e a outros sites.",
             "Você pode desativar os cookies diretamente nas configurações do seu navegador.",
           ],
@@ -948,6 +949,7 @@ export const translations = {
           title: "Cookies and Tracking Technologies",
           content: [
             "We use cookies to store user preferences and optimize browsing.",
+            "We count public page views by day and page category. This counter stores no visitor identifiers, room codes, or IP addresses.",
             "Cookies may be used by third-party partners, including Google, to serve personalized ads based on the user's previous visits to this and other sites.",
             "You can disable cookies directly in your browser settings.",
           ],
@@ -1464,6 +1466,7 @@ export const translations = {
           title: "Cookies et technologies de suivi",
           content: [
             "Nous utilisons des cookies pour stocker les préférences utilisateur et optimiser la navigation.",
+            "Nous comptons les consultations des pages publiques par jour et par catégorie. Ce compteur ne stocke ni identifiants de visiteurs, ni codes de salles, ni adresses IP.",
             "Les cookies peuvent être utilisés par des partenaires tiers, y compris Google, pour diffuser des publicités personnalisées basées sur les visites précédentes de l’utilisateur sur ce site et d’autres sites.",
             "Vous pouvez désactiver les cookies directement dans les paramètres de votre navigateur.",
           ],
@@ -1990,6 +1993,7 @@ export const translations = {
           title: "Cookies y tecnologías de seguimiento",
           content: [
             "Utilizamos cookies para almacenar las preferencias del usuario y optimizar la navegación.",
+            "Contamos las visualizaciones de páginas públicas por día y categoría. Este contador no guarda identificadores de visitantes, códigos de salas ni direcciones IP.",
             "Las cookies pueden ser utilizadas por socios externos, incluido Google, para mostrar anuncios personalizados basados en las visitas anteriores del usuario a este y otros sitios.",
             "Puedes desactivar las cookies directamente en la configuración de tu navegador.",
           ],
