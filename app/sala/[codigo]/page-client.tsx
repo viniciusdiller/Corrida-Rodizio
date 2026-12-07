@@ -29,6 +29,7 @@ import { PersonalProgress } from "@/components/room/personal-progress";
 import { RankingSection } from "@/components/room/ranking-section";
 import { HallOfFame } from "@/components/room/hall-of-fame";
 import { RaceTrack } from "@/components/room/race-track";
+import { RaceStandings } from "@/components/room/race-standings";
 import { RoomUnavailable } from "@/components/room/room-unavailable";
 import { rememberRoom } from "@/lib/utils/recent-room";
 import { LoadingScreen } from "@/components/room/loading-screen";
@@ -63,6 +64,8 @@ import {
   buildRoomQrPagePath,
   normalizeInviteLanguage,
 } from "@/lib/utils/room-invite";
+
+type RaceView = "live" | "standings" | "photos";
 
 export default function RoomPage() {
   const { t, language } = useLanguage();
@@ -335,7 +338,7 @@ export default function RoomPage() {
   const [promoPermissions, setPromoPermissions] = useState<string[]>([]);
   const [hasLoadedPremiumCredits, setHasLoadedPremiumCredits] = useState(false);
   const [needsJoinPrompt, setNeedsJoinPrompt] = useState(true);
-  const [raceView, setRaceView] = useState<"live" | "photos">("live");
+  const [raceView, setRaceView] = useState<RaceView>("live");
   const [hasPhotoTimeline, setHasPhotoTimeline] = useState(false);
   const [isLoadingPermissions, setIsLoadingPermissions] = useState(false);
   const [currentParticipantId, setCurrentParticipantId] = useState<
@@ -1800,6 +1803,12 @@ export default function RoomPage() {
     );
   }
 
+  const raceViews: { view: RaceView; label: string }[] = [
+    { view: "live", label: t.room.live_race },
+    { view: "standings", label: t.room.standings },
+  ];
+  if (hasPhotoTimeline) raceViews.push({ view: "photos", label: t.room.photo_feed });
+
   const handleJoinFromInvite = () => {
     if (typeof window !== "undefined") {
       sessionStorage.setItem(`rodizio-join-prompt-${roomCode}`, "1");
@@ -2099,32 +2108,20 @@ export default function RoomPage() {
           </div>
         )}
 
-        {hasPhotoTimeline && (
-          <div className="grid grid-cols-2 gap-2 rounded-xl border border-muted/60 bg-background/70 p-1">
-            <button
+        <div className="flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1" role="group" aria-label={t.room.race_views}>
+          {raceViews.map(({ view, label }) => (
+            <Button
+              key={view}
               type="button"
-              onClick={() => setRaceView("live")}
-              className={`rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-widest transition ${
-                raceView === "live"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              variant={raceView === view ? "secondary" : "ghost"}
+              aria-pressed={raceView === view}
+              onClick={() => setRaceView(view)}
+              className="min-h-11 flex-1 border-transparent px-2 text-xs sm:text-sm"
             >
-              {t.room.live_race}
-            </button>
-            <button
-              type="button"
-              onClick={() => setRaceView("photos")}
-              className={`rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-widest transition ${
-                raceView === "photos"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t.room.photo_feed}
-            </button>
-          </div>
-        )}
+              <span>{label}</span>
+            </Button>
+          ))}
+        </div>
 
         {hasPhotoTimeline && raceView === "photos" ? (
           <div className="rounded-2xl border border-muted/60 bg-background/70 p-4 shadow-sm">
@@ -2133,6 +2130,12 @@ export default function RoomPage() {
               currentParticipantId={currentParticipantId}
             />
           </div>
+        ) : raceView === "standings" ? (
+          <RaceStandings
+            participants={participants}
+            currentParticipantId={currentParticipantId}
+            getItemLabel={getItemLabel}
+          />
         ) : (
           <>
             {participants.length >= 2 ? (

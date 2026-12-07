@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Race, Participant } from "@/types/database";
 import { getAvatarUrl, isGifAvatar, isImageAvatar } from "@/lib/utils/avatars";
 import { useLanguage } from "@/contexts/language-context";
+import { compareParticipantRank } from "@/lib/utils/participant-rank";
 import { ShareStoryButton } from "./share-story-button";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -193,20 +194,7 @@ export function HallOfFame({
   }, [activePhoto]);
 
   const rankedParticipants = [...participants]
-    .sort((a, b) => {
-      if (b.items_eaten !== a.items_eaten) {
-        return b.items_eaten - a.items_eaten;
-      }
-
-      // Tie-breaker: latest eater/drinker wins.
-      const updatedDiff =
-        new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
-      if (updatedDiff !== 0) {
-        return updatedDiff;
-      }
-
-      return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-    })
+    .sort(compareParticipantRank)
     .map((participant, index) => ({
       participant,
       position: index + 1,
