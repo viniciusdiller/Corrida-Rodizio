@@ -23,10 +23,15 @@ export function buildRoomInviteUrl(
   return url.toString();
 }
 
-export function buildRoomQrPagePath(roomCode: string, language?: string | null) {
+export function buildRoomQrPagePath(
+  roomCode: string,
+  language?: string | null,
+  isSpectator = false,
+) {
   const params = new URLSearchParams({
     lang: normalizeInviteLanguage(language),
   });
+  if (isSpectator) params.set("spectator", "1");
   return `/sala/${roomCode.toUpperCase()}/qr?${params.toString()}`;
 }
 
