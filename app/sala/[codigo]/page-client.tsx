@@ -1925,7 +1925,6 @@ export default function RoomPage() {
             isPremium={isPremiumPlayer}
             unlockedPremiumAvatars={unlockedPremiumAvatars}
             exclusiveAvatars={exclusiveAvatars}
-            showInlineAdd={false}
           />
         )}
 

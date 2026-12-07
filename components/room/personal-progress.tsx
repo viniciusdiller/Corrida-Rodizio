@@ -46,7 +46,6 @@ interface PersonalProgressProps {
   exclusiveAvatars: string[];
   avatarTourId?: string;
   cameraTourId?: string;
-  showInlineAdd?: boolean;
 }
 
 export function PersonalProgress({
@@ -71,7 +70,6 @@ export function PersonalProgress({
   exclusiveAvatars,
   avatarTourId,
   cameraTourId,
-  showInlineAdd = true,
 }: PersonalProgressProps) {
   const { t } = useLanguage();
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
@@ -232,7 +230,7 @@ export function PersonalProgress({
                 <span className="block text-2xl font-bold leading-none text-primary tabular-nums sm:text-3xl">{participant.items_eaten}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">{getItemLabel(participant.items_eaten)}</span>
               </div>
-              {showInlineAdd && !photoRequired && (
+              {!photoRequired && (
                 <Button
                   variant="ghost"
                   size="icon"
@@ -252,7 +250,7 @@ export function PersonalProgress({
                 </Button>
               )}
               </div>
-              {photoModeEnabled && (!photoRequired || showInlineAdd) && (
+              {photoModeEnabled && (
                 <div className="flex flex-1 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-200/20 p-1 shadow-sm dark:bg-amber-900/20">
                   <Button
                     data-tour={cameraTourId}
