@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { StatisticsDashboard, UserStatistics } from "@/components/admin/statistics-dashboard";
+import type { StatsRange } from "@/lib/admin/statistics";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Flag } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -93,9 +94,11 @@ const scheduledTemplateOptions = [
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("statistics");
+  const [statsRange, setStatsRange] = useState<StatsRange>(30);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [loginPassword, setLoginPassword] = useState("");
+  const [isSigningIn, setIsSigningIn] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
 
   const [searchInput, setSearchInput] = useState("");
@@ -284,6 +287,8 @@ export default function AdminPage() {
   }, [isAuthenticated]);
 
   const handleLogin = async () => {
+    if (!loginPassword || isSigningIn) return;
+    setIsSigningIn(true);
     setLoginError(null);
     try {
       const response = await fetch("/api/admin/login", {
@@ -300,6 +305,8 @@ export default function AdminPage() {
       setLoginPassword("");
     } catch {
       setLoginError("Login failed");
+    } finally {
+      setIsSigningIn(false);
     }
   };
 
@@ -307,6 +314,7 @@ export default function AdminPage() {
     await fetch("/api/admin/logout", { method: "POST" }).catch(() => null);
     setIsAuthenticated(false);
     setUser(null);
+    setStatsRange(30);
   };
 
   const loadUser = async () => {
@@ -874,7 +882,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-muted/55 to-background px-4 pb-12 pt-6 sm:px-8 sm:pt-8">
+    <main lang="en" className="min-h-screen bg-gradient-to-b from-muted/55 to-background px-4 pb-12 pt-6 sm:px-8 sm:pt-8">
       <div className={`mx-auto space-y-6 ${!isAuthenticated ? "max-w-md" : activeTab === "statistics" ? "max-w-6xl" : "max-w-3xl"}`}>
         <header className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
@@ -891,7 +899,11 @@ export default function AdminPage() {
 
         {!isAuthenticated ? (
           <Card className="border-none shadow-2xl shadow-black/5 bg-card/80 backdrop-blur-md">
-            <CardContent className="pt-6 space-y-4">
+            <CardContent className="pt-6">
+              <form className="space-y-4" aria-busy={isSigningIn} onSubmit={(event) => {
+                event.preventDefault();
+                void handleLogin();
+              }}>
               <div className="space-y-2">
                 <Label htmlFor="admin-password" className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">
                   Admin Password
@@ -902,18 +914,16 @@ export default function AdminPage() {
                   type="password"
                   value={loginPassword}
                   onChange={(event) => setLoginPassword(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") handleLogin();
-                  }}
                   placeholder="Enter admin password"
                 />
               </div>
               {loginError && (
-                <p className="text-xs text-destructive">{loginError}</p>
+                <p role="alert" className="text-sm text-destructive">{loginError}</p>
               )}
-              <Button className="w-full" onClick={handleLogin}>
-                Login
+              <Button type="submit" className="w-full min-h-11" disabled={!loginPassword || isSigningIn}>
+                {isSigningIn ? "Signing in…" : "Login"}
               </Button>
+              </form>
             </CardContent>
           </Card>
         ) : (
@@ -937,7 +947,7 @@ export default function AdminPage() {
               ))}
             </nav>
 
-            {activeTab === "statistics" && <StatisticsDashboard />}
+            {activeTab === "statistics" && <StatisticsDashboard range={statsRange} onRangeChange={setStatsRange} />}
 
             {activeTab === "user_management" && (
               <Card className="rounded-2xl border-border/65 bg-card shadow-sm">
@@ -1963,6 +1973,6 @@ export default function AdminPage() {
           </>
         )}
       </div>
-    </div>
+    </main>
   );
 }

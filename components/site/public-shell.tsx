@@ -20,35 +20,31 @@ const legalLinks = [
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,var(--tw-gradient-stops))] from-orange-100/50 via-background to-background dark:from-purple-950/50 dark:via-black dark:to-black">
-      <header className="border-b border-muted/60 bg-background/70 backdrop-blur">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <Link href="/" className="text-lg font-black text-foreground">
+      <a href="#page-content" className="sr-only z-50 rounded-lg bg-card px-4 py-2 text-sm font-semibold text-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        Ir para o conteúdo
+      </a>
+      <header className="border-b border-border/60 bg-background/85">
+        <div className="mx-auto grid max-w-4xl grid-cols-[1fr_auto] items-center gap-x-4 px-4 py-3 sm:px-6 lg:grid-cols-[auto_1fr_auto]">
+          <Link href="/" className="inline-flex min-h-11 items-center text-lg font-black tracking-tight text-foreground">
             Rodízio Race
+          </Link>
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 lg:order-3">
+            Abrir o app
           </Link>
           <nav
             aria-label="Navegação principal"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-muted-foreground"
+            className="col-span-2 flex flex-wrap items-center gap-x-4 text-sm font-medium text-muted-foreground lg:col-span-1 lg:justify-center"
           >
             {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="transition hover:text-foreground"
-              >
+              <Link key={link.href} href={link.href} className="inline-flex min-h-10 items-center transition hover:text-foreground hover:underline underline-offset-4">
                 {link.label}
               </Link>
             ))}
-            <Link
-              href="/"
-              className="rounded-xl bg-foreground px-3 py-1.5 text-background transition hover:opacity-90"
-            >
-              Abrir o app
-            </Link>
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 py-10">{children}</main>
+      <main id="page-content" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-8 outline-none sm:px-6 sm:py-10">{children}</main>
 
       <SiteFooter />
     </div>
@@ -75,12 +71,12 @@ export function SiteFooter() {
             </a>
           </p>
         </div>
-        <nav aria-label="Rodapé" className="grid grid-cols-2 gap-x-10 gap-y-2">
+        <nav aria-label="Rodapé" className="grid grid-cols-2 gap-x-5 sm:gap-x-8">
           {[...navLinks, ...legalLinks].map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="transition hover:text-foreground"
+              className="inline-flex min-h-10 items-center transition hover:text-foreground hover:underline underline-offset-4"
             >
               {link.label}
             </Link>

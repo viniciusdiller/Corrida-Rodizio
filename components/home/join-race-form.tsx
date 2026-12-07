@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Hash, Loader2, Swords } from "lucide-react";
+import { parseRoomCode } from "@/lib/utils/room-invite";
 import { useLanguage } from "@/contexts/language-context";
 
 interface JoinRaceFormProps {
@@ -12,6 +13,8 @@ interface JoinRaceFormProps {
   roomCode: string;
   setRoomCode: (val: string) => void;
   loading: boolean;
+  joinError: string | null;
+  onEdit: () => void;
   isSpectator: boolean;
   setIsSpectator: (val: boolean) => void;
   onJoin: () => void;
@@ -24,6 +27,8 @@ export function JoinRaceForm({
   roomCode,
   setRoomCode,
   loading,
+  joinError,
+  onEdit,
   isSpectator,
   setIsSpectator,
   onJoin,
@@ -34,7 +39,10 @@ export function JoinRaceForm({
   const [agreed, setAgreed] = useState(false);
   const hasName = isSpectator || !!playerName.trim();
 
-  const cannotSubmit = !hasName || !roomCode.trim() || loading || !agreed;
+  const [checkedCode, setCheckedCode] = useState(false);
+  const parsedCode = parseRoomCode(roomCode);
+  const invalidCode = checkedCode && !!roomCode.trim() && !parsedCode;
+  const cannotSubmit = !hasName || !parsedCode || loading || !agreed;
 
   return (
     <form
@@ -53,7 +61,10 @@ export function JoinRaceForm({
         aria-checked={isSpectator}
         aria-labelledby="spectator-label"
         aria-describedby="spectator-details"
-        onClick={() => setIsSpectator(!isSpectator)}
+        onClick={() => {
+          onEdit();
+          setIsSpectator(!isSpectator);
+        }}
         className={`flex items-center justify-between w-full p-4 rounded-xl border transition-all ${
           isSpectator
             ? "bg-primary/5 border-primary/20 shadow-inner"
@@ -92,7 +103,10 @@ export function JoinRaceForm({
             id="playerName"
             placeholder={t.home.codename_placeholder}
             value={playerName}
-            onChange={(e) => setPlayerName(e.target.value)}
+            onChange={(e) => {
+              onEdit();
+              setPlayerName(e.target.value);
+            }}
             maxLength={20}
             className="h-12 bg-background/50 text-base font-medium"
           />
@@ -103,7 +117,7 @@ export function JoinRaceForm({
           htmlFor="roomCode"
           className="text-xs uppercase font-bold text-muted-foreground px-1"
         >
-          {t.home.room_code_label}
+          {t.home.room_invite_label}
         </Label>
         <div className="relative">
           <Hash className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -111,13 +125,31 @@ export function JoinRaceForm({
             id="roomCode"
             placeholder={t.home.room_code_placeholder}
             value={roomCode}
-            onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-            className="h-12 border-primary/35 pl-12 font-mono text-lg font-bold tracking-widest uppercase"
+            onChange={(event) => {
+              onEdit();
+              const value = event.target.value;
+              setRoomCode(/^[a-z0-9]{0,5}$/i.test(value) ? value.toUpperCase() : value);
+            }}
+            onPaste={(event) => {
+              const code = parseRoomCode(event.clipboardData.getData("text"));
+              if (!code) return;
+              event.preventDefault();
+              onEdit();
+              setRoomCode(code);
+            }}
+            onBlur={() => setCheckedCode(true)}
+            aria-invalid={invalidCode || !!joinError || undefined}
+            aria-describedby="room-code-help"
+            className="h-12 border-primary/35 pl-12 font-mono text-base font-bold tracking-wide"
             autoCapitalize="characters"
             spellCheck={false}
-            maxLength={5}
+            maxLength={256}
           />
         </div>
+        <p id="room-code-help" className={invalidCode ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
+          {invalidCode ? t.home.room_invite_invalid : t.home.room_invite_hint}
+        </p>
+        {joinError && <p role="alert" className="text-sm font-medium text-destructive">{joinError}</p>}
       </div>
 
       {/* CHECKBOX DE TERMOS E PRIVACIDADE */}

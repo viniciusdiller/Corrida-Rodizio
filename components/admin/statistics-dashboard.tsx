@@ -41,8 +41,13 @@ function changeLabel(value: number, previous: number) {
   return `${signedCount} vs previous period`;
 }
 
-export function StatisticsDashboard() {
-  const [range, setRange] = useState<StatsRange>(30);
+export function StatisticsDashboard({
+  range,
+  onRangeChange,
+}: {
+  range: StatsRange;
+  onRangeChange: (range: StatsRange) => void;
+}) {
   const [refresh, setRefresh] = useState(0);
   const [response, setResponse] = useState<{
     range: StatsRange;
@@ -91,7 +96,7 @@ export function StatisticsDashboard() {
           <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-card p-1" role="group" aria-label="Statistics date range">
             {statsRanges.map((days) => (
               <Button key={days} type="button" aria-pressed={range === days} variant={range === days ? "secondary" : "ghost"}
-                className="min-h-8 rounded-lg border-transparent px-3 text-xs" onClick={() => setRange(days)}>
+                className="min-h-8 rounded-lg border-transparent px-3 text-xs" onClick={() => onRangeChange(days)}>
                 <span>{days} days</span>
               </Button>
             ))}

@@ -1,14 +1,17 @@
+"use client";
+
 import { Loader2 } from "lucide-react";
+import { useLanguage } from "@/contexts/language-context";
 
 export function LoadingScreen() {
+  const { t } = useLanguage();
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="flex flex-col items-center gap-4">
-        <Loader2 className="w-12 h-12 text-primary animate-spin" />
-        <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground animate-pulse">
-          Sintonizando arena...
-        </span>
+    <main className="grid min-h-screen place-items-center bg-gradient-to-b from-muted/55 to-background p-4">
+      <div role="status" className="flex items-center gap-3 text-sm font-semibold text-muted-foreground">
+        <Loader2 className="size-5 text-primary motion-safe:animate-spin" aria-hidden="true" />
+        {t.room.loading_arena}
       </div>
-    </div>
+    </main>
   );
 }

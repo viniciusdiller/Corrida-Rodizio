@@ -14,6 +14,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useLanguage } from "@/contexts/language-context";
+import { getFoodTypeUnit } from "@/lib/utils/food-type";
 import { sanitizeAlphanumeric } from "@/lib/utils/username-validation";
 
 interface AccountSectionProps {
@@ -94,7 +95,8 @@ export function AccountSection({
   onMenuStateChange,
   router,
 }: AccountSectionProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const dateLocale = language === "pt" ? "pt-BR" : language;
   const isHistoryView = showHistory;
   const [usernameAvailability, setUsernameAvailability] = useState<
     "checking" | "available" | "unavailable" | null
@@ -117,25 +119,33 @@ export function AccountSection({
     }
 
     setUsernameAvailability("checking");
+    const controller = new AbortController();
     const timeout = setTimeout(async () => {
       try {
         const response = await fetch(
           `/api/account/availability?username=${encodeURIComponent(
             normalizedUsername,
           )}`,
+          { signal: controller.signal },
         );
+        if (controller.signal.aborted) return;
         if (!response.ok) {
           setUsernameAvailability(null);
           return;
         }
         const data = await response.json().catch(() => ({}));
-        setUsernameAvailability(data?.available ? "available" : "unavailable");
+        if (!controller.signal.aborted) {
+          setUsernameAvailability(data?.available ? "available" : "unavailable");
+        }
       } catch {
-        setUsernameAvailability(null);
+        if (!controller.signal.aborted) setUsernameAvailability(null);
       }
     }, 450);
 
-    return () => clearTimeout(timeout);
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
   }, [accountCodeInput, accountFlow]);
 
   useEffect(() => {
@@ -177,13 +187,7 @@ export function AccountSection({
             className={`w-full h-12 rounded-xl font-semibold transition-all cursor-pointer ${
               isHistoryView ? "bg-muted" : ""
             }`}
-            onClick={() => {
-              if (isHistoryView) {
-                onToggleHistory();
-                return;
-              }
-              onToggleHistory();
-            }}
+            onClick={onToggleHistory}
             disabled={isLoadingGroups}
           >
             {isLoadingGroups ? (
@@ -204,11 +208,14 @@ export function AccountSection({
             )}
           </Button>
 
-          {groupsError && (
-            <p className="text-xs text-red-500 font-semibold">{groupsError}</p>
+          {isHistoryView && groupsError && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/30 p-3">
+              <p role="alert" className="text-sm text-destructive">{groupsError}</p>
+              <Button type="button" variant="outline" size="sm" onClick={() => onLoadGroups()}>{t.room.retry}</Button>
+            </div>
           )}
 
-          {isHistoryView && !isLoadingGroups && (
+          {isHistoryView && !isLoadingGroups && !groupsError && (
             <div className="space-y-2 mt-4 animate-in fade-in slide-in-from-top-2 duration-300">
               {currentItems.length > 0 ? (
                 <>
@@ -227,9 +234,9 @@ export function AccountSection({
                         router.push(`/sala/${group.room_code}`);
                       }}
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <p className="text-sm font-bold">{group.name}</p>
+                      <div className="min-w-0 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="break-words text-sm font-bold">{group.name}</p>
                           {group.is_active ? (
                             <span className="text-[8px] bg-orange-200/60 text-orange-700 dark:bg-purple-500/30 dark:text-purple-200 px-1.5 py-0.5 rounded uppercase font-black">
                               {t.room.status_in_progress}
@@ -240,15 +247,8 @@ export function AccountSection({
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted-foreground">
-                          <span>
-                            {group.items_eaten}{" "}
-                            {group.food_type === "pizza"
-                              ? "pts"
-                              : group.food_type === "sushi"
-                                ? "pts"
-                                : "pts"}
-                          </span>
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                          <span>{group.items_eaten} {getFoodTypeUnit(group.food_type, language, group.items_eaten)}</span>
                           <span>•</span>
                           <span className="font-bold text-primary/80">
                             {group.room_code}
@@ -256,9 +256,7 @@ export function AccountSection({
                           <span>•</span>
                           <span className="flex items-center gap-1 italic">
                             <Calendar className="h-3 w-3" />
-                            {new Date(group.created_at).toLocaleDateString(
-                              "pt-BR",
-                            )}
+                            <time dateTime={group.created_at}>{new Date(group.created_at).toLocaleDateString(dateLocale)}</time>
                             {group.photo_mode &&
                               roomsWithPhotos.includes(group.room_code) && (
                                 <Camera className="h-3 w-3 text-orange-500" />
@@ -273,7 +271,8 @@ export function AccountSection({
                     <div className="flex items-center justify-center gap-4 pt-2 border-t border-muted/30 mt-2">
                       <Button
                         variant="ghost"
-                        size="sm"
+                        size="icon"
+                        aria-label={t.account.previous_page}
                         onClick={() =>
                           setCurrentPage(Math.max(1, currentPage - 1))
                         }
@@ -290,7 +289,8 @@ export function AccountSection({
                         </span>
                       <Button
                         variant="ghost"
-                        size="sm"
+                        size="icon"
+                        aria-label={t.account.next_page}
                         onClick={() =>
                           setCurrentPage(Math.min(totalPages, currentPage + 1))
                         }
@@ -313,7 +313,14 @@ export function AccountSection({
         /* SESSÃO: LOGIN OU CRIAÇÃO */
         <div className="space-y-4 rounded-2xl border border-muted/60 bg-background/60 p-4">
           {accountFlow === "login" ? (
-            <>
+            <form
+              className="space-y-4"
+              aria-busy={accountLoading}
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!accountLoading && accountCodeInput.trim() && accountPassword) onLogin();
+              }}
+            >
               <p className="text-xs text-muted-foreground">
                 <span className="text-red-500">*</span> {t.account.required_fields_hint}
               </p>
@@ -326,6 +333,7 @@ export function AccountSection({
                 </Label>
                 <Input
                   id="accountCode"
+                  autoComplete="username"
                   placeholder={t.account.username_placeholder}
                   value={accountCodeInput}
                   onChange={(e) => setAccountCodeInput(sanitizeAlphanumeric(e.target.value))}
@@ -343,25 +351,24 @@ export function AccountSection({
                 </Label>
                 <Input
                   id="accountPassword"
+                  autoComplete="current-password"
                   type="password"
                   placeholder={t.account.password_placeholder}
                   value={accountPassword}
                   onChange={(e) => setAccountPassword(e.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") onLogin();
-                  }}
                   className="h-12"
                 />
               </div>
               <Button
                 className="w-full h-12 rounded-xl font-bold"
-                onClick={onLogin}
-                disabled={accountLoading}
+                type="submit"
+                disabled={accountLoading || !accountCodeInput.trim() || !accountPassword}
               >
                 <LogIn className="mr-2 h-4 w-4" />{" "}
                 {accountLoading ? t.common.loading : t.account.login_btn}
               </Button>
               <Button
+                type="button"
                 variant="link"
                 className="h-auto px-0 text-xs"
                 onClick={() => {
@@ -371,6 +378,7 @@ export function AccountSection({
                 {t.account.forgot_password}
               </Button>
               <Button
+                type="button"
                 variant="outline"
                 className="w-full h-12 rounded-xl font-semibold"
                 onClick={() => {
@@ -381,7 +389,7 @@ export function AccountSection({
               >
                 {t.account.no_account}
               </Button>
-            </>
+            </form>
           ) : accountFlow === "create" ? (
             <>
               <p className="text-xs text-muted-foreground">

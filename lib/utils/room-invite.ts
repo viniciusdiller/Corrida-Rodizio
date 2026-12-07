@@ -29,3 +29,16 @@ export function buildRoomQrPagePath(roomCode: string, language?: string | null) 
   });
   return `/sala/${roomCode.toUpperCase()}/qr?${params.toString()}`;
 }
+
+export function parseRoomCode(value: string) {
+  const input = value.trim();
+  if (/^[a-z0-9]{5}$/i.test(input)) return input.toUpperCase();
+  if (!input.startsWith("/") && !/^https?:\/\//i.test(input)) return null;
+
+  try {
+    const { pathname } = new URL(input, "https://rodiziorace.mechama.eu");
+    return pathname.match(/^\/sala\/([a-z0-9]{5})(?:\/qr)?\/?$/i)?.[1]?.toUpperCase() ?? null;
+  } catch {
+    return null;
+  }
+}

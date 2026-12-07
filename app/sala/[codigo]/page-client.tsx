@@ -30,6 +30,8 @@ import { PersonalProgress } from "@/components/room/personal-progress";
 import { RankingSection } from "@/components/room/ranking-section";
 import { HallOfFame } from "@/components/room/hall-of-fame";
 import { RaceTrack } from "@/components/room/race-track";
+import { RoomUnavailable } from "@/components/room/room-unavailable";
+import { rememberRoom } from "@/lib/utils/recent-room";
 import { LoadingScreen } from "@/components/room/loading-screen";
 import { JoinRoomViaLink } from "@/components/room/join-room-via-link"; // NOVO IMPORT
 import { PhotoFeed } from "@/components/room/photo-feed";
@@ -268,6 +270,8 @@ export default function RoomPage() {
   const [race, setRace] = useState<Race | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<"missing" | "connection" | null>(null);
+  const roomLoadRequest = useRef(0);
   const [copied, setCopied] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
 
@@ -531,26 +535,34 @@ export default function RoomPage() {
   };
 
   const loadRoomData = async () => {
+    const requestId = ++roomLoadRequest.current;
     try {
       const supabase = createClient();
-      const { data: raceData } = await supabase
+      const { data: raceData, error: raceError } = await supabase
         .from("races")
         .select()
         .eq("room_code", roomCode)
-        .single();
+        .maybeSingle();
 
+      if (requestId !== roomLoadRequest.current) return;
+      if (raceError) throw raceError;
       if (!raceData) {
-        router.push("/");
+        setRace(null);
+        setLoadError("missing");
         return;
       }
 
-      setRace(raceData);
-
-      const { data: participantsData } = await supabase
+      const { data: participantsData, error: participantsError } = await supabase
         .from("participants")
         .select()
         .eq("race_id", raceData.id)
         .order("items_eaten", { ascending: false });
+
+      if (requestId !== roomLoadRequest.current) return;
+      if (participantsError) throw participantsError;
+      setRace(raceData);
+      setLoadError(null);
+      setLoading(false);
 
       if (participantsData) {
         setParticipants(participantsData);
@@ -630,19 +642,21 @@ export default function RoomPage() {
                 ? { photos: [] }
                 : await response.json().catch(() => ({ photos: [] }));
             const photos = Array.isArray(data?.photos) ? data.photos : [];
-            setHasPhotoTimeline(photos.length > 0);
-          } catch (error) {
-            console.error(error);
-            setHasPhotoTimeline(false);
+            if (requestId === roomLoadRequest.current) setHasPhotoTimeline(photos.length > 0);
+          } catch {
+            if (requestId === roomLoadRequest.current) setHasPhotoTimeline(false);
           }
         } else {
           setHasPhotoTimeline(false);
         }
       }
     } catch (error) {
-      console.error(error);
+      if (requestId === roomLoadRequest.current) {
+        console.error(error);
+        setLoadError("connection");
+      }
     } finally {
-      setLoading(false);
+      if (requestId === roomLoadRequest.current) setLoading(false);
     }
   };
 
@@ -1320,6 +1334,8 @@ export default function RoomPage() {
   }, [accountFlow, accountUsername, showConnectOverlay]);
 
   useEffect(() => {
+    setLoading(true);
+    setLoadError(null);
     loadRoomData();
     const storedLogin = localStorage.getItem(LOGIN_STORAGE_KEY);
     setLoggedUsername(storedLogin || null);
@@ -1353,6 +1369,7 @@ export default function RoomPage() {
       .subscribe();
 
     return () => {
+      roomLoadRequest.current += 1;
       if (cooldownToastTimeoutRef.current) {
         clearTimeout(cooldownToastTimeoutRef.current);
       }
@@ -1737,8 +1754,21 @@ export default function RoomPage() {
     setPendingWelcomePremiumAvatar(null);
   };
 
+  useEffect(() => {
+    if (race?.room_code === roomCode && race.is_active && (isSpectator || currentParticipantId)) {
+      rememberRoom(loggedUsername, { code: roomCode, spectator: isSpectator });
+    }
+  }, [race?.room_code, race?.is_active, roomCode, currentParticipantId, isSpectator, loggedUsername]);
+
+  const retryRoom = () => {
+    if (!race || race.room_code !== roomCode) setLoading(true);
+    void loadRoomData();
+  };
+
   if (loading) return <LoadingScreen />;
-  if (!race) return null;
+  if (!race || race.room_code !== roomCode) {
+    return <RoomUnavailable roomCode={roomCode} missing={loadError === "missing"} onRetry={retryRoom} />;
+  }
 
   const maxScore = Math.max(...participants.map((p) => p.items_eaten), 0);
 
@@ -1824,6 +1854,12 @@ export default function RoomPage() {
           onCopyCode={handleCopyCode}
           onOpenQrCode={handleOpenQrPage}
         />
+        {loadError === "connection" && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground">
+            <p>{t.room.room_load_note}</p>
+            <Button type="button" variant="outline" size="sm" onClick={retryRoom}>{t.room.retry}</Button>
+          </div>
+        )}
 
         {/* Bot??o de Encerrar (Apenas VIP) */}
         {currentParticipant?.is_vip ? (

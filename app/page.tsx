@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Heart, Pizza, Fish, Beef, Beer, Settings } from "lucide-react";
 import type { FoodType, Race } from "@/types/database";
+import { parseRoomCode } from "@/lib/utils/room-invite";
 import { generateRoomCode } from "@/lib/utils/room-code";
 import { getParticipantStorageKey } from "@/lib/utils/participant-storage";
 import { DEFAULT_AVATAR } from "@/lib/utils/avatars";
@@ -26,6 +27,7 @@ import { HomeHeader } from "@/components/home/home-header";
 import { AccountSection } from "@/components/home/account-section";
 import { CreateRaceForm } from "@/components/home/create-race-form";
 import { JoinRaceForm } from "@/components/home/join-race-form";
+import { RecentRoomAction } from "@/components/home/recent-room-action";
 import { StartActions } from "@/components/home/start-actions";
 import { AppTour } from "@/components/tour/app-tour";
 import { HomeInfoSection } from "@/components/home/home-info-section";
@@ -233,6 +235,7 @@ export default function Home() {
   const [selectedFood, setSelectedFood] = useState<FoodType | null>(null);
   const [flow, setFlow] = useState<"create" | "join" | null>(null);
   const [roomCode, setRoomCode] = useState("");
+  const [joinError, setJoinError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [isTeamMode, setIsTeamMode] = useState(false);
   const [photoMode, setPhotoMode] = useState<"optional" | "mandatory">(
@@ -1060,7 +1063,7 @@ export default function Home() {
       }
     } catch (error) {
       console.error("Erro ao carregar histórico:", error);
-      setGroupsError("Não foi possível carregar seu histórico.");
+      setGroupsError(t.account.history_load_error);
     } finally {
       setIsLoadingGroups(false);
     }
@@ -1274,30 +1277,34 @@ export default function Home() {
   const handleJoinRoom = async () => {
     const normalizedName = playerName.trim();
     if (!isSpectator && !normalizedName) return;
-    if (!roomCode.trim()) return;
+    const normalized = parseRoomCode(roomCode);
+    if (!normalized || loading) return;
+    setJoinError(null);
     setLoading(true);
     try {
       const supabase = createClient();
-      const normalized = roomCode.toUpperCase();
       const normalizedLoginCode = loginCode?.trim().toUpperCase() ?? null;
 
-      // 1. Verificar se a sala existe e está ativa
+      // Salas encerradas abrem direto no resultado.
       const { data: race, error: raceError } = await supabase
         .from("races")
         .select()
         .eq("room_code", normalized)
-        .eq("is_active", true)
-        .single();
+        .maybeSingle();
 
-      if (raceError || !race) throw new Error("Sala não encontrada");
+      if (raceError) throw raceError;
+      if (!race) {
+        setJoinError(t.room.room_missing_title);
+        return;
+      }
 
-      if (isSpectator) {
-        router.push(`/sala/${normalized}?spectator=1`);
+      if (isSpectator || !race.is_active) {
+        router.push(`/sala/${normalized}${isSpectator ? "?spectator=1" : ""}`);
         return;
       }
 
       // 2. Tentar encontrar um participante existente com este nome nesta sala
-      const { data: existingParticipant } = await supabase
+      const { data: existingParticipant, error: existingError } = await supabase
         .from("participants")
         .select("id, login_code")
         .eq("race_id", race.id)
@@ -1306,6 +1313,7 @@ export default function Home() {
         .limit(1)
         .maybeSingle();
 
+      if (existingError) throw existingError;
       if (existingParticipant) {
         const existingLoginCode = existingParticipant.login_code?.toUpperCase();
         const hasExistingAccount = !!existingLoginCode;
@@ -1319,10 +1327,7 @@ export default function Home() {
           (hasExistingAccount && !isSameAccount) ||
           (hasCurrentAccount && !hasExistingAccount)
         ) {
-          toast.error(
-            t.room?.codename_taken ??
-              "Outro jogador já está usando esse codinome.",
-          );
+          setJoinError(t.room.codename_taken);
           return;
         }
 
@@ -1360,8 +1365,8 @@ export default function Home() {
         );
 
       router.push(`/sala/${normalized}`);
-    } catch (e: any) {
-      toast.error(e.message ?? tx("join_room_error"));
+    } catch {
+      setJoinError(tx("join_room_error"));
     } finally {
       setLoading(false);
     }
@@ -1548,7 +1553,10 @@ export default function Home() {
 
               {!isAccountMenuOpen &&
                 (!flow ? (
-                  <StartActions onSetFlow={setFlow} />
+                  <div className="space-y-3">
+                    <StartActions onSetFlow={setFlow} />
+                    <RecentRoomAction loginCode={loginCode} />
+                  </div>
                 ) : flow === "create" ? (
                   <CreateRaceForm
                     playerName={playerName}
@@ -1579,12 +1587,15 @@ export default function Home() {
                     roomCode={roomCode}
                     setRoomCode={setRoomCode}
                     loading={loading}
+                    joinError={joinError}
+                    onEdit={() => setJoinError(null)}
                     isSpectator={isSpectator}
                     setIsSpectator={setIsSpectator}
                     onJoin={handleJoinRoom}
                     onBack={() => {
                       setFlow(null);
                       setRoomCode("");
+                      setJoinError(null);
                     }}
                   />
                 ))}

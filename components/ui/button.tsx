@@ -104,9 +104,13 @@ function Button({
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >
-      {shouldRenderLeadingIcon ? <Icon aria-hidden="true" /> : null}
-      {children}
-      {shouldRenderTrailingIcon ? <Icon aria-hidden="true" /> : null}
+      {asChild ? children : (
+        <>
+          {shouldRenderLeadingIcon ? <Icon aria-hidden="true" /> : null}
+          {children}
+          {shouldRenderTrailingIcon ? <Icon aria-hidden="true" /> : null}
+        </>
+      )}
     </Comp>
   );
 }
