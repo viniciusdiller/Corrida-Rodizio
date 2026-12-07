@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin/session";
-import { statsRanges, type StatsRange } from "@/lib/admin/statistics";
+import { statsRanges } from "@/lib/admin/statistics";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const headers = { "Cache-Control": "private, no-store" };
@@ -11,12 +11,15 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const days = Number(searchParams.get("days") ?? "30") as StatsRange;
+  const requestedRange = searchParams.get("days") ?? "30";
+  const range = statsRanges.find((value) => String(value) === requestedRange);
   const username = searchParams.get("username")?.trim().toUpperCase() || null;
 
-  if (!statsRanges.includes(days)) {
+  if (range === undefined) {
     return NextResponse.json({ error: "Invalid date range" }, { status: 400, headers });
   }
+
+  const days = range === "all" ? null : range;
 
   try {
     const { data, error } = await createAdminClient().rpc("get_admin_statistics", {

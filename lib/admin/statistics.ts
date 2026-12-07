@@ -1,4 +1,4 @@
-export const statsRanges = [7, 30, 90] as const;
+export const statsRanges = [7, 30, 90, "all"] as const;
 export type StatsRange = (typeof statsRanges)[number];
 
 export type AdminTotals = {
@@ -16,13 +16,14 @@ export type TrafficSection = (typeof trafficSections)[number];
 
 export type AdminStatistics = AdminTotals & {
   period: {
-    days: StatsRange;
+    days: Exclude<StatsRange, "all"> | null;
+    granularity: "day" | "month";
     from: string;
     to: string;
     accounts: number;
-    previousAccounts: number;
+    previousAccounts: number | null;
     races: number;
-    previousRaces: number;
+    previousRaces: number | null;
     finishedRaces: number;
     participantEntries: number;
     accountsWithActivity: number;
@@ -30,6 +31,7 @@ export type AdminStatistics = AdminTotals & {
     pageViews: number | null;
     daily: { day: string; accounts: number; races: number; pageViews: number | null }[];
     foods: { type: string; count: number }[];
+    raceDistribution: { players: number; races: number }[];
     sections: { section: TrafficSection; views: number }[];
   };
 };

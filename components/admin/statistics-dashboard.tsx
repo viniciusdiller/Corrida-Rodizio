@@ -14,6 +14,8 @@ import {
 
 const counts = new Intl.NumberFormat("en");
 const dates = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
+const months = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
+const fullDates = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 const timestamps = new Intl.DateTimeFormat("en", {
   dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
 });
@@ -32,9 +34,11 @@ const sectionLabels = {
 };
 
 const formatDay = (day: string) => dates.format(new Date(day + "T00:00:00Z"));
+const formatMonth = (day: string) => months.format(new Date(day + "T00:00:00Z"));
 const formatCount = (value: number | null) => value === null ? "—" : counts.format(value);
 
-function changeLabel(value: number, previous: number) {
+function changeLabel(value: number, previous: number | null) {
+  if (previous === null) return "All time";
   const change = value - previous;
   if (change === 0) return "No change vs previous period";
   const signedCount = new Intl.NumberFormat("en", { signDisplay: "always" }).format(change);
@@ -89,15 +93,15 @@ export function StatisticsDashboard({
         <div>
           <h2 id="admin-statistics" className="text-2xl font-bold tracking-tight sm:text-3xl">Overview</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {period ? `${formatDay(period.from)} – ${formatDay(period.to)} · UTC · Today is partial` : "Account growth, race activity, and site traffic"}
+            {period ? `${fullDates.format(new Date(period.from + "T00:00:00Z"))} – ${fullDates.format(new Date(period.to + "T00:00:00Z"))} · UTC · Today is partial` : "Account growth, race activity, and site traffic"}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-card p-1" role="group" aria-label="Statistics date range">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border/70 bg-card p-1" role="group" aria-label="Statistics date range">
             {statsRanges.map((days) => (
               <Button key={days} type="button" aria-pressed={range === days} variant={range === days ? "secondary" : "ghost"}
                 className="min-h-8 rounded-lg border-transparent px-3 text-xs" onClick={() => onRangeChange(days)}>
-                <span>{days} days</span>
+                <span>{days === "all" ? "All time" : `${days} days`}</span>
               </Button>
             ))}
           </div>
@@ -123,6 +127,9 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
   const { period } = stats;
   const [trend, setTrend] = useState<"growth" | "traffic">("growth");
   const showsTraffic = trend === "traffic";
+  const isMonthly = period.granularity === "month";
+  const formatBucket = isMonthly ? formatMonth : formatDay;
+  const intervalLabel = isMonthly ? "month" : "day";
   const activity = [
     { label: "Races finished", value: period.finishedRaces },
     { label: "Participant entries", value: period.participantEntries },
@@ -157,7 +164,7 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
                 {showsTraffic ? "Page-view trend" : "Account and race growth"}
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                {showsTraffic ? "Recorded public page views per day" : "New accounts and races created per day"}
+                {showsTraffic ? `Recorded public page views per ${intervalLabel}` : `New accounts and races created per ${intervalLabel}`}
               </p>
             </div>
             <div className="flex gap-1" role="group" aria-label="Trend metric">
@@ -180,9 +187,9 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={period.daily} margin={{ left: 0, right: 2, top: 4, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="var(--border)" strokeOpacity={0.45} />
-                  <XAxis dataKey="day" tickFormatter={formatDay} minTickGap={28} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                  <XAxis dataKey="day" tickFormatter={formatBucket} minTickGap={28} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                   <YAxis allowDecimals={false} domain={[0, (max: number) => Math.max(1, max)]} width={30} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                  <Tooltip labelFormatter={(day) => formatDay(String(day))} contentStyle={tooltipStyle} labelStyle={{ color: "var(--popover-foreground)" }} cursor={{ fill: "var(--muted)", opacity: 0.6 }} />
+                  <Tooltip labelFormatter={(day) => formatBucket(String(day))} contentStyle={tooltipStyle} labelStyle={{ color: "var(--popover-foreground)" }} cursor={{ fill: "var(--muted)", opacity: 0.6 }} />
                   {showsTraffic && <Bar dataKey="pageViews" name="Page views" fill="var(--chart-2)" radius={[3, 3, 0, 0]} maxBarSize={24} isAnimationActive={false} />}
                   {!showsTraffic && <Bar dataKey="accounts" name="Accounts" fill="var(--primary)" radius={[3, 3, 0, 0]} maxBarSize={24} isAnimationActive={false} />}
                   {!showsTraffic && <Bar dataKey="races" name="Races" fill="var(--chart-2)" radius={[3, 3, 0, 0]} maxBarSize={24} isAnimationActive={false} />}
@@ -192,17 +199,17 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
           )}
           <details className="group mt-3 border-t border-border/60 pt-3">
             <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold">
-              <ChevronDown className="size-4 group-open:rotate-180" aria-hidden="true" /> View daily data
+              <ChevronDown className="size-4 group-open:rotate-180" aria-hidden="true" /> {isMonthly ? "View monthly data" : "View daily data"}
             </summary>
             <div className="mt-2 max-h-72 overflow-auto">
-              <table className="w-full border-collapse text-left text-xs tabular-nums" aria-label="Daily statistics">
+              <table className="w-full border-collapse text-left text-xs tabular-nums" aria-label={isMonthly ? "Monthly statistics" : "Daily statistics"}>
                 <thead className="sticky top-0 bg-card text-muted-foreground">
-                  <tr>{["Day (UTC)", "Accounts", "Races", "Page views"].map((label) => <th key={label} scope="col" className="border-b border-border/60 px-1 py-2">{label}</th>)}</tr>
+                  <tr>{[isMonthly ? "Month (UTC)" : "Day (UTC)", "Accounts", "Races", "Page views"].map((label) => <th key={label} scope="col" className="border-b border-border/60 px-1 py-2">{label}</th>)}</tr>
                 </thead>
                 <tbody>
                   {period.daily.map((day) => (
                     <tr key={day.day} className="border-b border-border/30">
-                      <th scope="row" className="whitespace-nowrap px-1 py-2 font-medium">{formatDay(day.day)}</th>
+                      <th scope="row" className="whitespace-nowrap px-1 py-2 font-medium">{formatBucket(day.day)}</th>
                       <td className="px-1">{formatCount(day.accounts)}</td>
                       <td className="px-1">{formatCount(day.races)}</td>
                       <td className="px-1">{formatCount(day.pageViews)}</td>
@@ -242,6 +249,8 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
         </section>
       </div>
 
+      <RaceDistribution distribution={period.raceDistribution} />
+
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-2xl border border-border/65 bg-card p-4 shadow-sm sm:p-6" aria-labelledby="site-traffic">
           <h3 id="site-traffic" className="text-lg font-bold tracking-tight">Site traffic</h3>
@@ -271,6 +280,67 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
         </section>
       </div>
     </>
+  );
+}
+
+function RaceDistribution({ distribution }: { distribution: AdminStatistics["period"]["raceDistribution"] }) {
+  return (
+    <section className="min-w-0 rounded-2xl border border-border/65 bg-card p-4 shadow-sm sm:p-6" aria-labelledby="race-distribution">
+      <h3 id="race-distribution" className="text-lg font-bold tracking-tight">Race distribution</h3>
+      <p className="mt-1 text-sm text-muted-foreground">How many races had each player count, including guests.</p>
+      {distribution.length === 0 ? (
+        <p className="mt-4 text-sm text-muted-foreground">No races created in this period.</p>
+      ) : (
+        <>
+          <div className="mt-4 max-h-96 overflow-y-auto" aria-hidden="true">
+            <div style={{ height: Math.max(130, distribution.length * 28 + 56) }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart layout="vertical" data={distribution} margin={{ left: 3, right: 12, top: 4, bottom: 20 }}>
+                  <CartesianGrid horizontal={false} stroke="var(--border)" strokeOpacity={0.45} />
+                  <XAxis
+                    type="number" allowDecimals={false} axisLine={false} tickLine={false}
+                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                    label={{ value: "Number of races", position: "insideBottom", offset: -12, fill: "var(--muted-foreground)", fontSize: 12 }}
+                  />
+                  <YAxis
+                    type="category" dataKey="players" interval={0} width={66} axisLine={false} tickLine={false}
+                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                    label={{ value: "Players per race", angle: -90, position: "insideLeft", fill: "var(--muted-foreground)", fontSize: 12 }}
+                  />
+                  <Tooltip
+                    labelFormatter={(players) => `${formatCount(Number(players))} players per race`}
+                    contentStyle={tooltipStyle} labelStyle={{ color: "var(--popover-foreground)" }}
+                    cursor={{ fill: "var(--muted)", opacity: 0.6 }}
+                  />
+                  <Bar dataKey="races" name="Races" fill="var(--primary)" radius={[0, 4, 4, 0]} maxBarSize={18} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+          <details className="group mt-3 border-t border-border/60 pt-3">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold">
+              <ChevronDown className="size-4 group-open:rotate-180" aria-hidden="true" /> View distribution data
+            </summary>
+            <table className="mt-2 w-full border-collapse text-left text-sm tabular-nums" aria-label="Race distribution data">
+              <thead className="border-b border-border/60 text-xs text-muted-foreground">
+                <tr>
+                  <th scope="col" className="py-2">Players per race</th>
+                  <th scope="col" className="py-2 text-right">Number of races</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/50">
+                {distribution.map(({ players, races }) => (
+                  <tr key={players}>
+                    <th scope="row" className="py-2 font-medium">{formatCount(players)}</th>
+                    <td className="py-2 text-right">{formatCount(races)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </>
+      )}
+    </section>
   );
 }
 
