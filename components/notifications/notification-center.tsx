@@ -158,7 +158,7 @@ export function NotificationCenter({
             variant="ghost"
             size="icon"
             aria-label={showBadge ? `${ui.title} (${badgeLabel})` : ui.title}
-            className="rounded-full border-border bg-background/90 shadow-sm hover:bg-accent/30"
+            className="size-10 rounded-xl bg-card"
           >
             <Bell className="h-5 w-5" />
           </Button>

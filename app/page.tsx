@@ -23,7 +23,8 @@ import {
 } from "@/lib/notifications/inbox-copy";
 
 // Componentes refatorados
-import { HomeHeader } from "@/components/home/home-header";
+import { AppToolbar } from "@/components/app-toolbar";
+import { HomeBrand } from "@/components/home/home-brand";
 import { AccountSection } from "@/components/home/account-section";
 import { CreateRaceForm } from "@/components/home/create-race-form";
 import { JoinRaceForm } from "@/components/home/join-race-form";
@@ -44,9 +45,6 @@ const publicLinkLabels = {
   guides: { pt: "Guias", en: "Guides", es: "Guías", fr: "Guides" },
   contact: { pt: "Contato", en: "Contact", es: "Contacto", fr: "Contact" },
 } as const;
-const buildBranch = process.env.NEXT_PUBLIC_GIT_BRANCH?.trim() || "";
-const buildSha = process.env.NEXT_PUBLIC_GIT_SHA?.trim() || "";
-const buildTime = process.env.NEXT_PUBLIC_BUILD_TIME?.trim() || "";
 
 export default function Home() {
   const router = useRouter();
@@ -1373,7 +1371,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 via-background to-orange-100 dark:from-black dark:via-zinc-950 dark:to-[#12061a] px-6 pb-4 pt-0 md:px-12 md:pb-12 md:pt-8 transition-colors duration-500">
+    <div className="min-h-screen px-4 pb-6 pt-3 sm:px-6 sm:pt-5">
       {loginCode && (
         <AccountMenuOverlay
           invitationCode={invitationCode}
@@ -1455,10 +1453,8 @@ export default function Home() {
         />
       )}
       <main>
-      <div className="mx-auto max-w-xl space-y-6">
-        <div className="space-y-3">
-          <HomeHeader
-            isCompact={flow !== null || accountFlow !== null}
+        <div className="mx-auto max-w-5xl">
+          <AppToolbar
             onOpenAccountMenu={loginCode ? toggleAccountOverlay : undefined}
             accountPill={
               loginCode ? (
@@ -1466,7 +1462,7 @@ export default function Home() {
                   data-tour="home-account-pill"
                   type="button"
                   onClick={toggleAccountOverlay}
-                  className="inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-background/90 px-3 text-xs font-bold text-foreground shadow-sm backdrop-blur transition hover:bg-accent/30 whitespace-nowrap"
+                  className="inline-flex min-h-10 max-w-full items-center gap-2 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground transition hover:bg-accent"
                 >
                   <Settings className="h-4 w-4 text-muted-foreground" />
                   {formatAccountLabel(loginCode)}
@@ -1475,8 +1471,59 @@ export default function Home() {
             }
           />
 
-          <Card className="rounded-2xl border-border/45 bg-card/90 py-4 shadow-xl shadow-black/5 sm:py-6 dark:shadow-black/25">
-            <CardContent className="space-y-4 px-4 sm:space-y-5 sm:px-6">
+        <div className="mx-auto grid max-w-md gap-5 pt-5 sm:gap-6 sm:pt-7 md:min-h-[25rem] md:max-w-none md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:items-center md:gap-10 md:py-10 lg:gap-16 lg:px-8">
+          <HomeBrand compact={flow !== null || accountFlow !== null} />
+          <Card className="py-4 sm:py-5">
+            <CardContent className="space-y-4 px-4 sm:px-5">
+              {!isAccountMenuOpen &&
+                (!flow ? (
+                  <div className="space-y-3">
+                    <StartActions onSetFlow={setFlow} />
+                    <RecentRoomAction loginCode={loginCode} />
+                  </div>
+                ) : flow === "create" ? (
+                  <CreateRaceForm
+                    playerName={playerName}
+                    setPlayerName={handlePlayerNameChange}
+                    isTeamMode={isTeamMode}
+                    setIsTeamMode={setIsTeamMode}
+                    photoMode={photoMode}
+                    setPhotoMode={setPhotoMode}
+                    canEnablePhotoMode={!!loginCode}
+                    requireTerms={
+                      !loginCode || !hasAcceptedTerms || photoModeEnabled
+                    }
+                    onTermsAccepted={handleRaceTermsAccepted}
+                    selectedFood={selectedFood}
+                    setSelectedFood={setSelectedFood}
+                    foodTypes={foodTypes}
+                    loading={loading}
+                    onCreate={handleCreateRoom}
+                    onBack={() => {
+                      setFlow(null);
+                      setSelectedFood(null);
+                    }}
+                  />
+                ) : (
+                  <JoinRaceForm
+                    playerName={playerName}
+                    setPlayerName={handlePlayerNameChange}
+                    roomCode={roomCode}
+                    setRoomCode={setRoomCode}
+                    loading={loading}
+                    joinError={joinError}
+                    onEdit={() => setJoinError(null)}
+                    isSpectator={isSpectator}
+                    setIsSpectator={setIsSpectator}
+                    onJoin={handleJoinRoom}
+                    onBack={() => {
+                      setFlow(null);
+                      setRoomCode("");
+                      setJoinError(null);
+                    }}
+                  />
+                ))}
+
               {!flow && (
                 <AccountSection
                   loginCode={loginCode}
@@ -1551,54 +1598,6 @@ export default function Home() {
                 </>
               )}
 
-              {!isAccountMenuOpen &&
-                (!flow ? (
-                  <div className="space-y-3">
-                    <StartActions onSetFlow={setFlow} />
-                    <RecentRoomAction loginCode={loginCode} />
-                  </div>
-                ) : flow === "create" ? (
-                  <CreateRaceForm
-                    playerName={playerName}
-                    setPlayerName={handlePlayerNameChange}
-                    isTeamMode={isTeamMode}
-                    setIsTeamMode={setIsTeamMode}
-                    photoMode={photoMode}
-                    setPhotoMode={setPhotoMode}
-                    canEnablePhotoMode={!!loginCode}
-                    requireTerms={
-                      !loginCode || !hasAcceptedTerms || photoModeEnabled
-                    }
-                    onTermsAccepted={handleRaceTermsAccepted}
-                    selectedFood={selectedFood}
-                    setSelectedFood={setSelectedFood}
-                    foodTypes={foodTypes}
-                    loading={loading}
-                    onCreate={handleCreateRoom}
-                    onBack={() => {
-                      setFlow(null);
-                      setSelectedFood(null);
-                    }}
-                  />
-                ) : (
-                  <JoinRaceForm
-                    playerName={playerName}
-                    setPlayerName={handlePlayerNameChange}
-                    roomCode={roomCode}
-                    setRoomCode={setRoomCode}
-                    loading={loading}
-                    joinError={joinError}
-                    onEdit={() => setJoinError(null)}
-                    isSpectator={isSpectator}
-                    setIsSpectator={setIsSpectator}
-                    onJoin={handleJoinRoom}
-                    onBack={() => {
-                      setFlow(null);
-                      setRoomCode("");
-                      setJoinError(null);
-                    }}
-                  />
-                ))}
             </CardContent>
           </Card>
         </div>
@@ -1612,7 +1611,7 @@ export default function Home() {
       />
       <HomeInfoSection />
       </main>
-      <footer className="mt-8 mb-4 space-y-3 text-center text-[10px] text-muted-foreground uppercase font-medium tracking-wider">
+      <footer className="mx-auto mt-8 max-w-5xl space-y-3 border-t border-border pt-5 text-center text-xs text-muted-foreground">
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <Link
             href="/terms"
@@ -1671,9 +1670,7 @@ export default function Home() {
             "{{year}}",
             new Date().getFullYear().toString(),
           )}
-          {[buildBranch, buildSha, buildTime].filter(Boolean).length > 0
-            ? ` · ${[buildBranch, buildSha, buildTime].filter(Boolean).join(" · ")}`
-            : ""}
+
         </p>
       </footer>
     </div>

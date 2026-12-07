@@ -28,6 +28,7 @@ export const translations = {
     },
     home: {
       create_race: "Criar Competição",
+      lobby_description: "Compita com amigos e acompanhe o placar em tempo real.",
       join_race: "Entrar em uma corrida",
       create_room_note: "Abra uma sala e convide seu grupo.",
       join_room_note: "Já tem uma sala? Use o código ou o link do anfitrião.",
@@ -569,6 +570,7 @@ export const translations = {
     },
     home: {
       create_race: "Create Competition",
+      lobby_description: "Race your friends and keep score live.",
       join_race: "Join a race",
       create_room_note: "Open a room and invite your group.",
       join_room_note: "Already have a room? Use the host’s code or link.",
@@ -1108,6 +1110,7 @@ export const translations = {
     },
     home: {
       create_race: "Créer une compétition",
+      lobby_description: "Affronte tes amis et suis le classement en direct.",
       join_race: "Rejoindre une course",
       create_room_note: "Ouvre une salle et invite ton groupe.",
       join_room_note: "Une salle est déjà ouverte ? Utilise le code ou le lien de l’hôte.",
@@ -1650,6 +1653,7 @@ export const translations = {
     },
     home: {
       create_race: "Crear Competición",
+      lobby_description: "Compite con tus amigos y sigue el marcador en directo.",
       join_race: "Unirse a una carrera",
       create_room_note: "Abre una sala e invita a tu grupo.",
       join_room_note: "¿Ya hay una sala? Usa el código o el enlace del anfitrión.",

@@ -19,11 +19,11 @@ const legalLinks = [
 
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,var(--tw-gradient-stops))] from-orange-100/50 via-background to-background dark:from-purple-950/50 dark:via-black dark:to-black">
+    <div className="flex min-h-screen flex-col">
       <a href="#page-content" className="sr-only z-50 rounded-lg bg-card px-4 py-2 text-sm font-semibold text-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Ir para o conteúdo
       </a>
-      <header className="border-b border-border/60 bg-background/85">
+      <header className="border-b border-border bg-card">
         <div className="mx-auto grid max-w-4xl grid-cols-[1fr_auto] items-center gap-x-4 px-4 py-3 sm:px-6 lg:grid-cols-[auto_1fr_auto]">
           <Link href="/" className="inline-flex min-h-11 items-center text-lg font-black tracking-tight text-foreground">
             Rodízio Race
@@ -44,7 +44,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main id="page-content" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-8 outline-none sm:px-6 sm:py-10">{children}</main>
+      <main id="page-content" tabIndex={-1} className="mx-auto w-full max-w-3xl grow px-4 py-8 outline-none sm:px-6 sm:py-12">{children}</main>
 
       <SiteFooter />
     </div>
@@ -53,7 +53,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-muted/60 px-6 py-8 text-sm text-muted-foreground">
+    <footer className="border-t border-border bg-card px-4 py-8 text-sm text-muted-foreground sm:px-6">
       <div className="mx-auto flex max-w-4xl flex-col gap-6 md:flex-row md:justify-between">
         <div className="max-w-sm space-y-2">
           <p className="font-bold text-foreground">Rodízio Race</p>

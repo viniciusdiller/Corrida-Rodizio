@@ -238,11 +238,11 @@ export function AccountSection({
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="break-words text-sm font-bold">{group.name}</p>
                           {group.is_active ? (
-                            <span className="text-[8px] bg-orange-200/60 text-orange-700 dark:bg-purple-500/30 dark:text-purple-200 px-1.5 py-0.5 rounded uppercase font-black">
+                            <span className="rounded-md bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-primary">
                               {t.room.status_in_progress}
                             </span>
                           ) : (
-                            <span className="text-[8px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground uppercase font-black">
+                            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
                               {t.room.status_closed}
                             </span>
                           )}
@@ -250,7 +250,7 @@ export function AccountSection({
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                           <span>{group.items_eaten} {getFoodTypeUnit(group.food_type, language, group.items_eaten)}</span>
                           <span>•</span>
-                          <span className="font-bold text-primary/80">
+                          <span className="font-mono font-semibold text-primary">
                             {group.room_code}
                           </span>
                           <span>•</span>

@@ -100,7 +100,7 @@ export default function FaqPage() {
           {faqs.map((item) => (
             <div
               key={item.q}
-              className="rounded-2xl border border-muted/60 bg-card/80 p-5 shadow-sm"
+              className="rounded-2xl border border-border bg-card p-5 shadow-surface"
             >
               <dt className="font-bold text-foreground">{item.q}</dt>
               <dd className="mt-2 text-sm text-muted-foreground">{item.a}</dd>

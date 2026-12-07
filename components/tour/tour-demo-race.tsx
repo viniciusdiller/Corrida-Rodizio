@@ -13,7 +13,7 @@ import { PersonalProgress } from "@/components/room/personal-progress";
 import { PhotoFeed } from "@/components/room/photo-feed";
 import { RaceTrack } from "@/components/room/race-track";
 import { RankingSection } from "@/components/room/ranking-section";
-import { RoomHeader } from "@/components/room/room-header";
+import { AppToolbar } from "@/components/app-toolbar";
 import { RoomInfo } from "@/components/room/room-info";
 import { useLanguage } from "@/contexts/language-context";
 import { getFoodTypeUnit } from "@/lib/utils/food-type";
@@ -237,13 +237,12 @@ export function TourDemoRace({ active, stepId }: TourDemoRaceProps) {
 
   return (
     <div className="tour-allow-motion fixed inset-0 z-[60] overflow-y-auto">
-      <div className="min-h-screen bg-gradient-to-b from-orange-50 via-background to-orange-100 p-4 text-[15px] md:p-8 md:text-base dark:from-black dark:via-zinc-950 dark:to-[#12061a]">
+      <div className="min-h-screen bg-background p-4 sm:p-6">
         <div
           data-tour="tour-demo-room"
-          className="mx-auto max-w-2xl space-y-6"
+          className="mx-auto max-w-3xl space-y-5"
         >
-          <RoomHeader
-            onExit={() => undefined}
+          <AppToolbar
             accountPill={
               currentParticipant ? (
                 <button

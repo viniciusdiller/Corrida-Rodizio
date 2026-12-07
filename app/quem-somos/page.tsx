@@ -19,7 +19,7 @@ export default function AboutPage() {
           <Button
             variant="outline"
             onClick={() => router.push("/")}
-            className="gap-2 rounded-xl bg-background/90 font-semibold shadow-sm backdrop-blur"
+            className="gap-2 rounded-xl bg-background/90 font-semibold shadow-surface backdrop-blur"
           >
             <ChevronLeft className="h-4 w-4" />
             {t.common.exit}
@@ -43,7 +43,7 @@ export default function AboutPage() {
           {about.sections.map((section, index) => (
             <section
               key={index}
-              className="rounded-2xl border border-muted/60 bg-card/80 p-6 shadow-xl shadow-black/5 backdrop-blur"
+              className="rounded-2xl border border-border bg-card p-6 shadow-xl shadow-black/5 backdrop-blur"
             >
               <h2 className="text-lg font-bold text-foreground">
                 {index + 1}. {section.title}

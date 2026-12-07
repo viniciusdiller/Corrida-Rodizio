@@ -33,7 +33,7 @@ export default function GuiaIndexPage() {
             <li key={guide.slug}>
               <Link
                 href={`/guia/${guide.slug}`}
-                className="block rounded-2xl border border-muted/60 bg-card/80 p-5 shadow-sm transition hover:border-foreground/30"
+                className="block rounded-2xl border border-border bg-card p-5 shadow-surface transition hover:border-foreground/30"
               >
                 <h2 className="text-lg font-bold text-foreground">
                   {guide.title}

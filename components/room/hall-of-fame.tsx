@@ -26,16 +26,6 @@ const TEAM_OPTIONS = [
   },
 ];
 
-const getNameFontSize = (name: string) => {
-  const length = name.trim().length;
-  if (length >= 24) return 6;
-  if (length >= 20) return 7;
-  if (length >= 16) return 8;
-  if (length >= 12) return 9;
-  if (length >= 8) return 10;
-  return 12;
-};
-
 const stripEmojis = (value: string) =>
   value.replace(/\p{Extended_Pictographic}/gu, "").trim();
 
@@ -213,109 +203,47 @@ export function HallOfFame({
     }));
   const topParticipant = rankedParticipants[0];
   const remainingParticipants = rankedParticipants.slice(1);
-  const tileClass =
-    "relative size-28 shrink-0 sm:size-32 rounded-[1.6rem] border border-white/70 bg-white/80 px-2.5 py-2.5 text-center flex flex-col items-center gap-1 overflow-hidden shadow-[0_12px_26px_rgba(0,0,0,0.10)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.05] dark:shadow-[0_14px_30px_rgba(0,0,0,0.35)]";
-  const rankBadgeClass =
-    "pointer-events-none absolute left-1 top-1 z-30 inline-block px-1 text-2xl sm:text-3xl font-black italic leading-none text-orange-500 drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)] dark:text-purple-300";
-  const winnerTileClass =
-    "border-orange-400/80 bg-gradient-to-b from-orange-100/95 to-orange-50/85 ring-2 ring-orange-300/60 dark:border-purple-400/70 dark:bg-gradient-to-b dark:from-purple-900/60 dark:to-zinc-900/80 dark:ring-purple-500/40";
-  const winnerAccentClass = "text-orange-600 dark:text-purple-300";
-  const phraseClass =
-    "w-[4.5rem] sm:w-[6rem] text-[11px] sm:text-sm font-medium leading-tight text-foreground/75";
-  const phraseRightClass = "text-right";
-
   return (
-    <main className="relative min-h-screen overflow-hidden bg-gradient-to-b from-orange-50 via-background to-orange-100 text-foreground px-4 py-6 sm:p-6 flex flex-col items-center justify-center motion-safe:animate-in motion-safe:fade-in dark:from-black dark:via-zinc-950 dark:to-[#12061a]">
-      <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-orange-300/30 blur-3xl dark:bg-purple-500/20" />
-      <div className="pointer-events-none absolute -right-20 top-1/3 h-72 w-72 rounded-full bg-amber-300/25 blur-3xl dark:bg-violet-500/20" />
-      <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-orange-200/35 blur-3xl dark:bg-purple-700/25" />
-
-      <div className="relative w-full max-w-xl space-y-6">
-        <div className="mx-auto flex w-full max-w-lg items-center justify-center gap-3 sm:gap-5">
-          <div className="min-w-0 space-y-2 text-left">
-            <h1 className="text-[clamp(1.375rem,7vw,1.875rem)] sm:text-5xl font-black italic uppercase tracking-tight text-orange-600 dark:text-purple-300">
-              {t.hall_of_fame.title}
-            </h1>
-            <p className="inline-flex max-w-full break-all rounded-full border border-border/70 bg-background/75 px-3 py-1.5 text-[0.625rem] sm:px-4 sm:text-sm font-semibold tracking-wider text-muted-foreground backdrop-blur">
-              rodiziorace.mechama.eu
-            </p>
-          </div>
+    <main className="min-h-screen px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mx-auto w-full max-w-2xl space-y-5">
+        <header className="flex items-center justify-between gap-3 border-b border-border pb-4 sm:pb-5">
+          <h1 className="min-w-0 break-words text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            {t.hall_of_fame.title}
+          </h1>
           <div className="shrink-0">
-            <img
-              src="/logo-big-light.png"
-              alt="Rodizio Race"
-              className="block h-12 w-auto dark:hidden sm:h-20"
-            />
-            <img
-              src="/logo-big-dark.png"
-              alt="Rodizio Race"
-              className="hidden h-12 w-auto dark:block sm:h-20"
-            />
+            <img src="/logo-big-light.png" alt="Rodízio Race" className="block h-12 w-auto dark:hidden sm:h-16" />
+            <img src="/logo-big-dark.png" alt="Rodízio Race" className="hidden h-12 w-auto dark:block sm:h-16" />
           </div>
-        </div>
+        </header>
 
-        <div className="space-y-5">
+        <div className="space-y-3">
           {topParticipant && (() => {
-            const p = topParticipant.participant;
-            const team = TEAM_OPTIONS.find(
-              (teamOption) => teamOption.id === p.team,
-            );
-            const teamTileBorderClass =
-              race.is_team_mode && team ? team.borderClass : "";
-            const avatar = p.avatar ?? "";
-            const hasImageAvatar = isImageAvatar(avatar);
-            const isLegendary = maxScore > 0;
-            const topPhrase = isLegendary
-              ? stripEmojis(t.hall_of_fame.legendary).toUpperCase()
-              : getMotivationalPhrase(p.id);
+            const { participant, position } = topParticipant;
+            const team = TEAM_OPTIONS.find((option) => option.id === participant.team);
+            const border = race.is_team_mode && team ? team.borderClass : "border-primary/25";
+            const avatar = participant.avatar ?? "";
+            const phrase = maxScore > 0
+              ? stripEmojis(t.hall_of_fame.legendary)
+              : getMotivationalPhrase(participant.id);
 
             return (
-              <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
-                <p
-                  className={`${phraseClass} ${phraseRightClass} justify-self-end pr-1 sm:pr-2 ${
-                    isLegendary
-                      ? "text-sm sm:text-base font-black uppercase tracking-[0.1em]"
-                      : ""
-                  }`}
-                >
-                  {topPhrase}
+              <div className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 rounded-2xl border bg-card p-4 shadow-surface sm:gap-x-5 sm:p-5 ${border}`}>
+                <p className="col-span-3 flex items-center gap-2 text-sm font-semibold text-primary">
+                  <Trophy aria-hidden="true" className="size-4" />
+                  <span className="tabular-nums">#{position}</span>
                 </p>
-                <div className="relative inline-block">
-                  <span className={rankBadgeClass}>#{topParticipant.position}</span>
-                  <div className={`${tileClass} ${winnerTileClass} ${teamTileBorderClass}`}>
-                    <div className="mt-0.5 flex h-10 w-full items-center justify-center">
-                      {hasImageAvatar ? (
-                        <HallOfFameAvatar
-                          avatar={avatar}
-                          className="h-8 w-auto max-h-8 max-w-full object-contain"
-                        />
-                      ) : (
-                        <span className="block h-8 w-8 bg-muted" />
-                      )}
-                    </div>
-                    <p
-                      className="flex h-5 sm:h-6 w-full items-center justify-center px-1 text-center font-black uppercase leading-none whitespace-nowrap overflow-hidden"
-                      style={{ fontSize: `${getNameFontSize(p.name)}px` }}
-                    >
-                      {p.name}
-                    </p>
-                    <div className="mt-auto leading-none">
-                      <p className={`text-xl sm:text-2xl font-black tracking-tight ${winnerAccentClass}`}>
-                        {p.items_eaten}
-                      </p>
-                      <p className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground sm:text-[10px]">
-                        {getItemLabel(p.items_eaten)}
-                      </p>
-                    </div>
-                  </div>
+                <div className="grid size-12 place-items-center rounded-xl bg-accent sm:size-16">
+                  {isImageAvatar(avatar) && (
+                    <HallOfFameAvatar avatar={avatar} className="h-10 max-w-full object-contain sm:h-12" />
+                  )}
                 </div>
-                <div className="justify-self-start -ml-1 pt-2 sm:-ml-2 sm:pt-3">
-                  <div className="inline-flex h-16 w-14 rotate-[8deg] flex-col items-center justify-center rounded-2xl border border-white/70 bg-white/75 shadow-[0_12px_20px_rgba(0,0,0,0.14)] backdrop-blur dark:border-white/10 dark:bg-white/[0.06]">
-                    <Trophy className="h-5 w-5 text-orange-500 dark:text-purple-300" />
-                    <span className="mt-0.5 text-[9px] font-black uppercase tracking-wide text-orange-600 dark:text-purple-300">
-                      MVP
-                    </span>
-                  </div>
+                <div className="min-w-0">
+                  <p className="break-words text-lg font-bold leading-tight tracking-tight sm:text-2xl">{participant.name}</p>
+                  {phrase && <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{phrase}</p>}
+                </div>
+                <div className="text-right">
+                  <p className="text-3xl font-bold leading-none tracking-tight text-primary tabular-nums sm:text-4xl">{participant.items_eaten}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{getItemLabel(participant.items_eaten)}</p>
                 </div>
               </div>
             );
@@ -325,12 +253,12 @@ export function HallOfFame({
             <ol start={2} className="space-y-2" aria-label={t.hall_of_fame.title}>
               {remainingParticipants.map(({ participant, position }) => {
                 const team = TEAM_OPTIONS.find((option) => option.id === participant.team);
-                const teamBorder = race.is_team_mode && team ? team.borderClass : "border-border/65";
+                const teamBorder = race.is_team_mode && team ? team.borderClass : "border-border";
                 const avatar = participant.avatar ?? "";
                 const phrase = getMotivationalPhrase(participant.id);
 
                 return (
-                  <li key={participant.id} className={`grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-2xl border bg-card/85 px-3 py-2.5 shadow-sm ${teamBorder}`}>
+                  <li key={participant.id} className={`grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl border bg-card px-3 py-2.5 sm:px-4 ${teamBorder}`}>
                     <span className="min-w-7 text-center text-sm font-bold tabular-nums text-muted-foreground">#{position}</span>
                     {isImageAvatar(avatar)
                       ? <HallOfFameAvatar avatar={avatar} className="size-9 object-contain" />
@@ -352,7 +280,7 @@ export function HallOfFame({
 
         </div>
 
-        <div className="flex flex-col items-center gap-4 pt-4 w-full">
+        <div className="flex w-full flex-col items-center gap-3 border-t border-border pt-5">
           {race.photo_mode && currentParticipantId && (
             <div className="w-full space-y-3">
               <p className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">
@@ -455,7 +383,7 @@ export function HallOfFame({
           {currentParticipant?.is_vip && (
             <Button
               variant="outline"
-              className="w-full rounded-2xl"
+              className="min-h-11 w-full"
               onClick={() => setShowReopenConfirm(true)}
               disabled={isReopening}
             >
@@ -465,7 +393,7 @@ export function HallOfFame({
 
           <Button
             variant="outline"
-            className="w-full rounded-2xl"
+            className="min-h-11 w-full"
             onClick={onHome}
           >
             <Home className="h-4 w-4 mr-2" /> {t.hall_of_fame.home}

@@ -306,15 +306,15 @@ export function JoinRoomViaLink({
   };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,var(--tw-gradient-stops))] from-orange-100/50 via-background to-background dark:from-purple-950/50 dark:via-black dark:to-black p-6 flex flex-col items-center justify-center">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="flex w-full justify-end space-between gap-2">
+    <main className="min-h-screen px-4 py-4 sm:px-6 sm:py-8">
+      <div className="mx-auto w-full max-w-md space-y-5">
+        <div className="flex w-full justify-end gap-2 border-b border-border pb-3">
           <LanguageToggle />
           <ThemeToggle />
         </div>
 
         <div className="text-center space-y-2">
-          <h1 className="text-2xl font-black uppercase tracking-tight text-primary">
+          <h1 className="text-3xl font-bold leading-tight tracking-tight">
             {t.room.join_via_link_title}
           </h1>
           <p className="text-muted-foreground">
@@ -325,33 +325,39 @@ export function JoinRoomViaLink({
           <p className="text-sm text-muted-foreground">{t.room.invited_player_hint}</p>
         </div>
 
-        <Card className="p-1 border-2 border-primary/20 shadow-xl bg-background/60 backdrop-blur overflow-hidden">
-          <div className="grid grid-cols-3 p-1 gap-1 bg-muted/50 rounded-lg mb-4 m-2">
+        <Card className="gap-3 overflow-hidden p-3 sm:p-4">
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
             <button
+              type="button"
+              aria-pressed={mode === "guest"}
               onClick={() => setMode("guest")}
-              className={`text-xs font-bold uppercase py-2 rounded-md transition-all ${
+              className={`min-h-11 rounded-lg px-1 py-2 text-xs font-semibold leading-tight transition-colors ${
                 mode === "guest"
-                  ? "bg-background text-primary shadow-sm"
+                  ? "bg-card text-primary shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {t.account?.guest || t.join_room_via_link.enter_as_guest}
             </button>
             <button
+              type="button"
+              aria-pressed={mode === "login"}
               onClick={() => setMode("login")}
-              className={`text-xs font-bold uppercase py-2 rounded-md transition-all ${
+              className={`min-h-11 rounded-lg px-1 py-2 text-xs font-semibold leading-tight transition-colors ${
                 mode === "login"
-                  ? "bg-background text-primary shadow-sm"
+                  ? "bg-card text-primary shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {t.account?.enter_btn || t.join_room_via_link.enter_with_account}
             </button>
             <button
+              type="button"
+              aria-pressed={mode === "spectator"}
               onClick={() => setMode("spectator")}
-              className={`text-xs font-bold uppercase py-2 rounded-md transition-all ${
+              className={`min-h-11 rounded-lg px-1 py-2 text-xs font-semibold leading-tight transition-colors ${
                 mode === "spectator"
-                  ? "bg-background text-primary shadow-sm"
+                  ? "bg-card text-primary shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -359,9 +365,9 @@ export function JoinRoomViaLink({
             </button>
           </div>
 
-          <div className="p-4 pt-0 space-y-4">
+          <div className="space-y-4 px-1 pb-1">
             {mode === "guest" ? (
-              <div className="space-y-4 animate-in fade-in slide-in-from-left-4 duration-300">
+              <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="invite-nickname">{t.room.enter_nickname_to_join}</Label>
                   <div className="relative">
@@ -381,7 +387,7 @@ export function JoinRoomViaLink({
                   </div>
                 </div>
                 <Button
-                  className="w-full h-11 text-lg font-bold uppercase rounded-xl"
+                  className="w-full min-h-11"
                   onClick={handleJoinAsGuest}
                   disabled={loading || !nickname.trim()}
                 >
@@ -393,7 +399,7 @@ export function JoinRoomViaLink({
                 </Button>
               </div>
             ) : mode === "login" ? (
-              <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="space-y-4">
                 {storedLogin && !showLoginForm ? (
                   <div className="space-y-3">
                     <div className="space-y-2">
@@ -416,7 +422,7 @@ export function JoinRoomViaLink({
                       </span>
                     </p>
                     <Button
-                      className="w-full h-11 text-lg font-bold uppercase rounded-xl"
+                      className="w-full min-h-11"
                       onClick={handleJoinAsLogged}
                       disabled={loading}
                     >
@@ -470,7 +476,7 @@ export function JoinRoomViaLink({
                           />
                         </div>
                         <Button
-                          className="w-full h-11 text-lg font-bold uppercase rounded-xl"
+                          className="w-full min-h-11"
                           onClick={handleLoginAndJoin}
                           disabled={
                             loading || !username.trim() || !password.trim()
@@ -523,7 +529,7 @@ export function JoinRoomViaLink({
                           </div>
                         </div>
                         <Button
-                          className="w-full h-11 text-lg font-bold uppercase rounded-xl"
+                          className="w-full min-h-11"
                           onClick={() => {
                             if (!pendingLogin) return;
                             const desiredName = nickname.trim() || pendingLogin;
@@ -558,12 +564,12 @@ export function JoinRoomViaLink({
                 )}
               </div>
             ) : (
-              <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300 text-center">
+              <div className="space-y-4 text-center">
                 <p className="text-xs text-muted-foreground">
                   {t.home.spectator_desc}
                 </p>
                 <Button
-                  className="w-full h-11 text-lg font-bold uppercase rounded-xl"
+                  className="w-full min-h-11"
                   onClick={() => router.push(`/sala/${roomCode}?spectator=1`)}
                 >
                   {t.home.enter_spectator}
@@ -579,6 +585,6 @@ export function JoinRoomViaLink({
           </Button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

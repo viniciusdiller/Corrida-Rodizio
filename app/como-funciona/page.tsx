@@ -87,7 +87,7 @@ export default function ComoFuncionaPage() {
             {steps.map((step, index) => (
               <li
                 key={step.title}
-                className="rounded-2xl border border-muted/60 bg-card/80 p-5 shadow-sm"
+                className="rounded-2xl border border-border bg-card p-5 shadow-surface"
               >
                 <h3 className="font-bold text-foreground">
                   {index + 1}. {step.title}
@@ -108,7 +108,7 @@ export default function ComoFuncionaPage() {
             {features.map((feature) => (
               <div
                 key={feature.title}
-                className="rounded-2xl border border-muted/60 bg-card/80 p-5 shadow-sm"
+                className="rounded-2xl border border-border bg-card p-5 shadow-surface"
               >
                 <h3 className="font-bold text-foreground">{feature.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">

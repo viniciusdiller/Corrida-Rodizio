@@ -54,6 +54,8 @@ export function JoinRaceForm({
       data-tour="home-join-form"
       className="space-y-5 motion-safe:animate-in motion-safe:fade-in sm:space-y-6"
     >
+      <h2 className="text-xl font-bold tracking-tight">{t.home.join_title}</h2>
+
       <Button
         type="button"
         variant="outline"
@@ -187,7 +189,7 @@ export function JoinRaceForm({
 
       <div className="space-y-3">
         <Button
-          className="w-full h-14 rounded-xl font-bold text-lg shadow-xl shadow-primary/20 cursor-pointer"
+          className="w-full h-14 rounded-xl font-bold text-lg"
           type="submit"
           disabled={cannotSubmit}
         >

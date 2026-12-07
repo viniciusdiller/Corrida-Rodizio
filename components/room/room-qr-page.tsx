@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { ArrowLeft, Copy, ExternalLink, QrCode } from "lucide-react";
+import { ArrowLeft, Copy, ExternalLink } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/contexts/language-context";
 import { Button } from "@/components/ui/button";
@@ -116,36 +116,32 @@ export function RoomQrPage({ roomCode }: RoomQrPageProps) {
   };
 
   return (
-    <main className="min-h-screen bg-background bg-[radial-gradient(circle_at_top,rgba(251,146,60,0.18),transparent_32%)] px-4 py-6 sm:px-6">
+    <main className="min-h-screen px-4 py-6 sm:px-6">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button
             variant="ghost"
-            className="rounded-2xl"
+            className="min-h-11"
             onClick={() => router.push(roomHref)}
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             {ui.back}
           </Button>
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-orange-200/60 bg-orange-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-orange-900">
-            <QrCode className="h-3.5 w-3.5" />
-            {ui.eyebrow}
-          </div>
         </div>
 
-        <Card className="overflow-hidden rounded-[32px] border-orange-200/70 bg-[linear-gradient(180deg,#fff8f1,#fff2e2)] shadow-[0_24px_80px_rgba(120,53,15,0.16)]">
+        <Card className="overflow-hidden py-0">
           <div className="grid min-w-0 gap-6 p-4 sm:p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-8 md:p-8">
             <div className="order-1 flex min-w-0 items-center justify-center md:order-2">
-              <div className="w-full max-w-[360px] rounded-[28px] border border-orange-200 bg-white p-3 sm:p-5 shadow-[0_20px_50px_rgba(120,53,15,0.12)]">
+              <div className="w-full max-w-[360px] rounded-2xl border border-border bg-white p-3 sm:p-5">
                 {qrDataUrl ? (
                   <img
                     src={qrDataUrl}
                     alt={`${ui.title}: ${roomCode.toUpperCase()}`}
-                    className="aspect-square w-full rounded-[18px]"
+                    className="aspect-square w-full rounded-lg"
                   />
                 ) : (
-                  <div className="flex aspect-square w-full items-center justify-center rounded-[18px] bg-orange-50 text-sm font-semibold text-orange-800">
+                  <div className="flex aspect-square w-full items-center justify-center rounded-lg bg-neutral-100 text-sm font-semibold text-neutral-700">
                     QR...
                   </div>
                 )}
@@ -154,35 +150,35 @@ export function RoomQrPage({ roomCode }: RoomQrPageProps) {
 
             <div className="order-2 min-w-0 space-y-4 md:order-1">
               <div className="space-y-2">
-                <p className="text-[11px] font-black uppercase tracking-[0.24em] text-orange-700">
+                <p className="text-xs font-semibold text-primary">
                   {ui.eyebrow}
                 </p>
-                <h1 className="text-3xl font-black tracking-tight text-orange-950 sm:text-4xl">
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
                   {ui.title}
                 </h1>
-                <p className="max-w-xl text-sm leading-6 text-orange-950/72">
+                <p className="max-w-xl text-sm leading-6 text-muted-foreground">
                   {ui.body}
                 </p>
               </div>
 
-              <div className="rounded-[28px] border border-orange-200 bg-white p-4 shadow-sm">
-                <p className="text-[11px] font-black uppercase tracking-[0.2em] text-orange-700">
+              <div className="rounded-xl border border-border bg-background p-4">
+                <p className="text-xs font-medium text-muted-foreground">
                   {ui.room}
                 </p>
-                <p className="mt-2 font-mono text-3xl font-black tracking-[0.18em] text-orange-950">
+                <p className="mt-2 font-mono text-3xl font-semibold tracking-wider">
                   {roomCode.toUpperCase()}
                 </p>
-                {inviteUrl && <p className="mt-3 break-all text-sm text-orange-950/80 select-all">{inviteUrl}</p>}
+                {inviteUrl && <p className="mt-3 break-all text-sm text-muted-foreground select-all">{inviteUrl}</p>}
               </div>
 
               <div className="flex flex-wrap gap-3">
-                <Button onClick={handleCopy} disabled={!inviteUrl} className="rounded-2xl font-bold">
+                <Button onClick={handleCopy} disabled={!inviteUrl} className="min-h-11">
                   <Copy className="mr-2 h-4 w-4" />
                   {copyStatus === "copied" ? ui.copied : ui.copy}
                 </Button>
                 <Button
                   variant="outline"
-                  className="rounded-2xl font-bold"
+                  className="min-h-11"
                   onClick={handleOpenInvite}
                 >
                   <ExternalLink className="mr-2 h-4 w-4" />

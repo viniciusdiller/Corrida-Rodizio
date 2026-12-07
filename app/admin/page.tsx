@@ -882,9 +882,9 @@ export default function AdminPage() {
   }
 
   return (
-    <main lang="en" className="min-h-screen bg-gradient-to-b from-muted/55 to-background px-4 pb-12 pt-6 sm:px-8 sm:pt-8">
-      <div className={`mx-auto space-y-6 ${!isAuthenticated ? "max-w-md" : activeTab === "statistics" ? "max-w-6xl" : "max-w-3xl"}`}>
-        <header className="flex items-center justify-between gap-2">
+    <main lang="en" className="min-h-screen px-4 pb-12 pt-6 sm:px-8 sm:pt-8">
+      <div className={`mx-auto space-y-6 ${isAuthenticated ? "max-w-6xl" : "max-w-md"}`}>
+        <header className="flex items-center justify-between gap-2 border-b border-border pb-4">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary sm:size-11">
               <Flag className="size-4 sm:size-5" aria-hidden="true" />
@@ -898,8 +898,8 @@ export default function AdminPage() {
         </header>
 
         {!isAuthenticated ? (
-          <Card className="border-none shadow-2xl shadow-black/5 bg-card/80 backdrop-blur-md">
-            <CardContent className="pt-6">
+          <Card className="border-border bg-card shadow-surface">
+            <CardContent>
               <form className="space-y-4" aria-busy={isSigningIn} onSubmit={(event) => {
                 event.preventDefault();
                 void handleLogin();
@@ -993,8 +993,8 @@ export default function AdminPage() {
             )}
 
             {activeTab === "notifications" ? (
-            <Card className="border-none shadow-2xl shadow-black/5 bg-card/80 backdrop-blur-md">
-              <CardContent className="pt-6 space-y-4">
+            <Card className="border-border bg-card shadow-surface">
+              <CardContent className="space-y-4">
                 <div className="space-y-1">
                   <Label className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">
                     Send Notification
@@ -1168,8 +1168,8 @@ export default function AdminPage() {
             ) : null}
 
             {activeTab === "notifications" ? (
-            <Card className="border-none shadow-2xl shadow-black/5 bg-card/80 backdrop-blur-md">
-              <CardContent className="pt-6 space-y-4">
+            <Card className="border-border bg-card shadow-surface">
+              <CardContent className="space-y-4">
                 <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                   <div className="space-y-1">
                     <Label className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">
@@ -1546,8 +1546,8 @@ export default function AdminPage() {
             ) : null}
 
             {activeTab === "user_management" && user ? (
-              <Card className="border-none shadow-2xl shadow-black/5 bg-card/80 backdrop-blur-md">
-                <CardContent className="pt-6 space-y-6">
+              <Card className="border-border bg-card shadow-surface">
+                <CardContent className="space-y-6">
                   <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                     <div>
                       <p className="text-sm font-semibold text-muted-foreground">

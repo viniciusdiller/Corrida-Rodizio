@@ -24,7 +24,7 @@ export default function ContatoPage() {
           </p>
         </header>
 
-        <section className="rounded-2xl border border-muted/60 bg-card/80 p-6 shadow-sm">
+        <section className="rounded-2xl border border-border bg-card p-6 shadow-surface">
           <h2 className="text-lg font-bold text-foreground">E-mail</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             <a

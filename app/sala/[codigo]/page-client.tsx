@@ -23,7 +23,7 @@ import {
 import confetti from "canvas-confetti";
 import { toast } from "sonner";
 
-import { RoomHeader } from "@/components/room/room-header";
+import { AppToolbar } from "@/components/app-toolbar";
 import { RoomInfo } from "@/components/room/room-info";
 import { PersonalProgress } from "@/components/room/personal-progress";
 import { RankingSection } from "@/components/room/ranking-section";
@@ -1821,17 +1821,16 @@ export default function RoomPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-orange-50 via-background to-orange-100 dark:from-black dark:via-zinc-950 dark:to-[#12061a] p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] text-[15px] md:px-8 md:pt-8 md:text-base">
-      <div className="mx-auto max-w-2xl space-y-6">
-        <RoomHeader
-          onExit={() => router.push("/")}
+    <main className="min-h-screen px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pt-5">
+      <div className="mx-auto max-w-3xl space-y-4 sm:space-y-5">
+        <AppToolbar
           onOpenAccountMenu={loggedUsername ? toggleAccountOverlay : undefined}
           accountPill={
             loggedUsername ? (
               <button
                 type="button"
                 onClick={toggleAccountOverlay}
-                className="inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-background/90 px-3 text-xs font-bold text-foreground shadow-sm backdrop-blur transition hover:bg-accent/30 whitespace-nowrap"
+                className="inline-flex min-h-10 max-w-full items-center gap-2 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground transition hover:bg-accent"
               >
                 <Settings className="h-4 w-4 text-muted-foreground" />
                 {formatAccountLabel(loggedUsername)}
@@ -1844,7 +1843,7 @@ export default function RoomPage() {
                   setShowConnectOverlay(true);
                   setAccountStatus(null);
                 }}
-                className="inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-background/90 px-3 text-xs font-bold text-foreground shadow-sm backdrop-blur transition hover:bg-accent/30"
+                className="inline-flex min-h-10 max-w-full items-center gap-2 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground transition hover:bg-accent"
               >
                 <UserPlus className="h-4 w-4 text-muted-foreground" />
                 {t.account.connect_pill}
@@ -1864,7 +1863,7 @@ export default function RoomPage() {
           onOpenQrCode={handleOpenQrPage}
         />
         {participants.length === 1 && (
-          <section aria-labelledby="room-invite-heading" className="space-y-3 rounded-2xl border border-primary/25 bg-card p-4 shadow-sm sm:p-5">
+          <section aria-labelledby="room-invite-heading" className="space-y-3 rounded-2xl border border-primary/25 bg-card p-4 shadow-surface sm:p-5">
             <h2 id="room-invite-heading" className="text-lg font-bold">
               {currentParticipant ? t.room.invite_friends : t.room.waiting_participants}
             </h2>
@@ -1898,7 +1897,7 @@ export default function RoomPage() {
             <div className="relative flex w-full gap-2">
               <Button
                 variant="outline"
-                className="flex-1 rounded-xl font-bold shadow-lg cursor-pointer transition-all hover:scale-105"
+                className="flex-1 min-h-11 rounded-xl font-semibold"
                 onClick={() => setShowManageMenu((prev) => !prev)}
               >
                 {t.room.manage_players ?? "Gerenciar jogadores"}
@@ -2166,7 +2165,7 @@ export default function RoomPage() {
           />
           <Button
             size="icon"
-            className={`relative h-14 w-14 overflow-hidden rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/90 via-primary to-primary/85 text-primary-foreground shadow-[0_16px_35px_rgba(0,0,0,0.22)] backdrop-blur transition-all duration-200 hover:scale-105 active:scale-95 ${
+            className={`relative h-14 w-14 overflow-hidden rounded-2xl border border-primary/40 text-primary-foreground shadow-lg ${
               isAddCooldownActive || isUploadingPhoto
                 ? "opacity-50 grayscale"
                 : ""

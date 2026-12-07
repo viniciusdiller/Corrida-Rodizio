@@ -35,7 +35,7 @@ export function LanguageToggle() {
           variant="ghost"
           size="sm"
           aria-label={`${labels[language]} · Alterar idioma / Change language`}
-          className="h-9 gap-2 rounded-xl border-border bg-background/90 px-3 shadow-sm hover:bg-accent/30"
+          className="h-10 gap-2 rounded-xl bg-card px-3"
         >
           <Globe className="h-4 w-4 text-muted-foreground" />
           <span className="text-xs font-bold">

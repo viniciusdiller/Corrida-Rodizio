@@ -66,6 +66,8 @@ export function CreateRaceForm({
       data-tour="home-create-form"
       className="space-y-5 motion-safe:animate-in motion-safe:fade-in sm:space-y-6"
     >
+      <h2 className="text-xl font-bold tracking-tight">{t.home.create_title}</h2>
+
       <div className="space-y-3">
         <Label
           htmlFor="playerName"
@@ -243,7 +245,7 @@ export function CreateRaceForm({
       <div className="pt-2 space-y-4">
         <Button
           size="lg"
-          className="w-full h-14 rounded-xl font-bold text-lg shadow-xl shadow-primary/20 cursor-pointer"
+          className="w-full h-14 rounded-xl font-bold text-lg"
           type="submit"
           disabled={cannotSubmit}
         >

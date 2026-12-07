@@ -111,7 +111,7 @@ export function StatisticsDashboard({
         </div>
       </div>
 
-      {!result && <p className="rounded-2xl border border-border/65 bg-card p-6 text-sm text-muted-foreground" role="status">Loading statistics…</p>}
+      {!result && <p className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground" role="status">Loading statistics…</p>}
       {result?.error && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-card p-5" role="alert">
           <p className="text-sm">{result.error}</p>
@@ -146,7 +146,7 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
     <>
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Key statistics">
         {metrics.map(({ label, value, note, Icon }) => (
-          <div key={label} className="min-w-0 rounded-2xl border border-border/65 bg-card p-3.5 shadow-sm sm:p-5">
+          <div key={label} className="min-w-0 rounded-2xl border border-border bg-card p-3.5 shadow-surface sm:p-5">
             <dt className="flex items-center justify-between gap-1.5 text-sm font-medium text-muted-foreground">
               {label}<Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
             </dt>
@@ -157,7 +157,7 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
       </dl>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="min-w-0 rounded-2xl border border-border/65 bg-card p-4 shadow-sm sm:p-6" aria-labelledby="growth-heading">
+        <section className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-surface sm:p-6" aria-labelledby="growth-heading">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 id="growth-heading" className="text-lg font-bold tracking-tight">
@@ -221,7 +221,7 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
           </details>
         </section>
 
-        <section className="rounded-2xl border border-border/65 bg-card p-4 shadow-sm sm:p-6" aria-labelledby="race-activity">
+        <section className="rounded-2xl border border-border bg-card p-4 shadow-surface sm:p-6" aria-labelledby="race-activity">
           <h3 id="race-activity" className="text-lg font-bold tracking-tight">Race activity</h3>
           <dl className="mt-3 divide-y divide-border/60">
             {activity.map(({ label, value }) => (
@@ -252,7 +252,7 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
       <RaceDistribution distribution={period.raceDistribution} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-border/65 bg-card p-4 shadow-sm sm:p-6" aria-labelledby="site-traffic">
+        <section className="rounded-2xl border border-border bg-card p-4 shadow-surface sm:p-6" aria-labelledby="site-traffic">
           <h3 id="site-traffic" className="text-lg font-bold tracking-tight">Site traffic</h3>
           <p className="mt-1 text-sm text-muted-foreground">Public page views, including repeat visits.</p>
           {period.trafficSince ? (
@@ -271,7 +271,7 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
             </>
           ) : <p className="mt-3 text-sm text-muted-foreground">Page views will appear after the first recorded visit.</p>}
         </section>
-        <section className="rounded-2xl border border-border/65 bg-card p-4 shadow-sm sm:p-6" aria-labelledby="lifetime-totals">
+        <section className="rounded-2xl border border-border bg-card p-4 shadow-surface sm:p-6" aria-labelledby="lifetime-totals">
           <h3 id="lifetime-totals" className="text-lg font-bold tracking-tight">All-time totals</h3>
           <TotalsGrid stats={stats} />
           <p className="mt-4 text-xs text-muted-foreground">
@@ -285,7 +285,7 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
 
 function RaceDistribution({ distribution }: { distribution: AdminStatistics["period"]["raceDistribution"] }) {
   return (
-    <section className="min-w-0 rounded-2xl border border-border/65 bg-card p-4 shadow-sm sm:p-6" aria-labelledby="race-distribution">
+    <section className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-surface sm:p-6" aria-labelledby="race-distribution">
       <h3 id="race-distribution" className="text-lg font-bold tracking-tight">Race distribution</h3>
       <p className="mt-1 text-sm text-muted-foreground">How many races had each player count, including guests.</p>
       {distribution.length === 0 ? (
