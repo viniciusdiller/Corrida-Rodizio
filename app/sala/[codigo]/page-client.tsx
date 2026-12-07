@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import {
   Plus,
   ChevronLeft,
+  LogOut,
   Settings,
   Share2,
   QrCode,
@@ -431,16 +432,7 @@ export default function RoomPage() {
     const lang = normalizeInviteLanguage(
       language ?? localStorage.getItem("rodizio-lang"),
     );
-    router.push(buildRoomQrPagePath(roomCode, lang));
-  };
-
-  const handleExit = () => {
-    if (window.history.length > 1) {
-      router.back();
-      return;
-    }
-
-    router.push("/");
+    router.push(buildRoomQrPagePath(roomCode, lang, isSpectator));
   };
 
   const lastAddAtRef = useRef<number | null>(null);
@@ -2204,10 +2196,10 @@ export default function RoomPage() {
       <div className="fixed left-4 bottom-4 sm:left-6 sm:bottom-6 pb-[env(safe-area-inset-bottom)] z-40">
         <Button
           variant="outline"
-          onClick={handleExit}
+          onClick={() => router.replace("/")}
           className="rounded-xl font-semibold gap-2 shadow-sm bg-background/90 backdrop-blur"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <LogOut aria-hidden="true" className="h-4 w-4" />
           {t.common.exit}
         </Button>
       </div>

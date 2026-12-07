@@ -7,10 +7,11 @@ import { useRouter } from "next/navigation";
 import { useLanguage } from "@/contexts/language-context";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { buildRoomInviteUrl } from "@/lib/utils/room-invite";
+import { buildRoomInvitePath, buildRoomInviteUrl } from "@/lib/utils/room-invite";
 
 type RoomQrPageProps = {
   roomCode: string;
+  isSpectator: boolean;
 };
 
 const copy = {
@@ -60,14 +61,15 @@ const copy = {
   },
 } as const;
 
-export function RoomQrPage({ roomCode }: RoomQrPageProps) {
+export function RoomQrPage({ roomCode, isSpectator }: RoomQrPageProps) {
   const router = useRouter();
   const { language } = useLanguage();
   const ui = copy[language] ?? copy.pt;
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
   const [origin, setOrigin] = useState("");
-  const roomHref = `/sala/${roomCode.toUpperCase()}`;
+  const invitePath = buildRoomInvitePath(roomCode, language);
+  const roomHref = isSpectator ? `${invitePath}&spectator=1` : invitePath;
   const inviteUrl = origin ? buildRoomInviteUrl(origin, roomCode, language) : "";
 
   useEffect(() => setOrigin(window.location.origin), []);
@@ -111,7 +113,7 @@ export function RoomQrPage({ roomCode }: RoomQrPageProps) {
   };
 
   const handleOpenInvite = () => {
-    const targetUrl = inviteUrl || roomHref;
+    const targetUrl = inviteUrl || invitePath;
     window.open(targetUrl, "_blank", "noopener,noreferrer");
   };
 
@@ -122,7 +124,7 @@ export function RoomQrPage({ roomCode }: RoomQrPageProps) {
           <Button
             variant="ghost"
             className="min-h-11"
-            onClick={() => router.push(roomHref)}
+            onClick={() => router.replace(roomHref)}
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             {ui.back}
