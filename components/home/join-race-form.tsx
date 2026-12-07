@@ -56,6 +56,46 @@ export function JoinRaceForm({
     >
       <h2 className="text-xl font-bold tracking-tight">{t.home.join_title}</h2>
 
+      <div className="space-y-3">
+        <Label
+          htmlFor="roomCode"
+          className="text-xs uppercase font-bold text-muted-foreground px-1"
+        >
+          {t.home.room_invite_label}
+        </Label>
+        <div className="relative">
+          <Hash className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <Input
+            id="roomCode"
+            placeholder={t.home.room_code_placeholder}
+            value={roomCode}
+            onChange={(event) => {
+              onEdit();
+              const value = event.target.value;
+              setRoomCode(/^[a-z0-9]{0,5}$/i.test(value) ? value.toUpperCase() : value);
+            }}
+            onPaste={(event) => {
+              const code = parseRoomCode(event.clipboardData.getData("text"));
+              if (!code) return;
+              event.preventDefault();
+              onEdit();
+              setRoomCode(code);
+            }}
+            onBlur={() => setCheckedCode(true)}
+            aria-invalid={invalidCode || !!joinError || undefined}
+            aria-describedby="room-code-help"
+            className="h-12 border-primary/35 pl-12 font-mono text-base font-bold tracking-wide"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={256}
+          />
+        </div>
+        <p id="room-code-help" className={invalidCode ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
+          {invalidCode ? t.home.room_invite_invalid : t.home.room_invite_hint}
+        </p>
+        {joinError && <p role="alert" className="text-sm font-medium text-destructive">{joinError}</p>}
+      </div>
+
       <Button
         type="button"
         variant="outline"
@@ -67,7 +107,7 @@ export function JoinRaceForm({
           onEdit();
           setIsSpectator(!isSpectator);
         }}
-        className={`flex items-center justify-between w-full p-4 rounded-xl border transition-all ${
+        className={`flex items-center justify-between w-full p-3 rounded-xl border transition-all ${
           isSpectator
             ? "bg-primary/5 border-primary/20 shadow-inner"
             : "bg-background border-muted"
@@ -114,45 +154,6 @@ export function JoinRaceForm({
           />
         </div>
       )}
-      <div className="space-y-3">
-        <Label
-          htmlFor="roomCode"
-          className="text-xs uppercase font-bold text-muted-foreground px-1"
-        >
-          {t.home.room_invite_label}
-        </Label>
-        <div className="relative">
-          <Hash className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input
-            id="roomCode"
-            placeholder={t.home.room_code_placeholder}
-            value={roomCode}
-            onChange={(event) => {
-              onEdit();
-              const value = event.target.value;
-              setRoomCode(/^[a-z0-9]{0,5}$/i.test(value) ? value.toUpperCase() : value);
-            }}
-            onPaste={(event) => {
-              const code = parseRoomCode(event.clipboardData.getData("text"));
-              if (!code) return;
-              event.preventDefault();
-              onEdit();
-              setRoomCode(code);
-            }}
-            onBlur={() => setCheckedCode(true)}
-            aria-invalid={invalidCode || !!joinError || undefined}
-            aria-describedby="room-code-help"
-            className="h-12 border-primary/35 pl-12 font-mono text-base font-bold tracking-wide"
-            autoCapitalize="characters"
-            spellCheck={false}
-            maxLength={256}
-          />
-        </div>
-        <p id="room-code-help" className={invalidCode ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
-          {invalidCode ? t.home.room_invite_invalid : t.home.room_invite_hint}
-        </p>
-        {joinError && <p role="alert" className="text-sm font-medium text-destructive">{joinError}</p>}
-      </div>
 
       {/* CHECKBOX DE TERMOS E PRIVACIDADE */}
       <div className="flex items-start gap-3 px-1">

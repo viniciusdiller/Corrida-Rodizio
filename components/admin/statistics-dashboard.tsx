@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  Activity, ChevronDown, Eye, Flag, Gauge, RefreshCw, UsersRound,
+  Activity, ArrowDown, ChevronDown, Eye, Flag, Gauge, RefreshCw, UsersRound,
 } from "lucide-react";
 import {
   Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -108,6 +108,14 @@ export function StatisticsDashboard({
           <Button type="button" size="icon" variant="outline" aria-label="Refresh statistics" onClick={() => setRefresh((value) => value + 1)}>
             <RefreshCw className="size-4" aria-hidden="true" />
           </Button>
+          {period && (
+            <Button asChild size="sm" variant="outline" className="min-h-11 lg:hidden">
+              <a href="#race-distribution">
+                <ArrowDown className="size-4" aria-hidden="true" />
+                Race distribution
+              </a>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -286,7 +294,7 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
 function RaceDistribution({ distribution }: { distribution: AdminStatistics["period"]["raceDistribution"] }) {
   return (
     <section className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-surface sm:p-6" aria-labelledby="race-distribution">
-      <h3 id="race-distribution" className="text-lg font-bold tracking-tight">Race distribution</h3>
+      <h3 id="race-distribution" tabIndex={-1} className="scroll-mt-4 text-lg font-bold tracking-tight">Race distribution</h3>
       <p className="mt-1 text-sm text-muted-foreground">How many races had each player count, including guests.</p>
       {distribution.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">No races created in this period.</p>

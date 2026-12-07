@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Menu } from "lucide-react";
 
 export const SITE_URL = "https://rodiziorace.mechama.eu";
 export const CONTACT_EMAIL = "contato@mechama.eu";
@@ -24,16 +25,33 @@ export function PublicShell({ children }: { children: ReactNode }) {
         Ir para o conteúdo
       </a>
       <header className="border-b border-border bg-card">
-        <div className="mx-auto grid max-w-4xl grid-cols-[1fr_auto] items-center gap-x-4 px-4 py-3 sm:px-6 lg:grid-cols-[auto_1fr_auto]">
-          <Link href="/" className="inline-flex min-h-11 items-center text-lg font-black tracking-tight text-foreground">
+        <div className="mx-auto grid max-w-4xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 px-4 py-3 sm:gap-x-4 sm:px-6 lg:grid-cols-[auto_1fr_auto]">
+          <Link href="/" className="inline-flex min-h-11 items-center text-base font-bold tracking-tight text-foreground sm:text-lg">
             Rodízio Race
           </Link>
-          <Link href="/" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 lg:order-3">
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 sm:px-4 lg:order-3">
             Abrir o app
           </Link>
+          <details className="relative lg:hidden">
+            <summary className="grid size-11 cursor-pointer list-none place-items-center rounded-xl border border-border bg-background text-foreground [&::-webkit-details-marker]:hidden">
+              <Menu className="size-5" aria-hidden="true" />
+              <span className="sr-only">Menu</span>
+            </summary>
+            <nav aria-label="Navegação principal" className="absolute right-0 top-full z-30 mt-2 grid w-56 rounded-2xl border border-border bg-card p-1.5 text-sm font-medium shadow-surface">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="flex min-h-11 items-center rounded-lg px-3 hover:bg-accent focus-visible:bg-accent"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </details>
           <nav
             aria-label="Navegação principal"
-            className="col-span-2 flex flex-wrap items-center gap-x-4 text-sm font-medium text-muted-foreground lg:col-span-1 lg:justify-center"
+            className="hidden flex-wrap items-center justify-center gap-x-4 text-sm font-medium text-muted-foreground lg:flex"
           >
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href} className="inline-flex min-h-10 items-center transition hover:text-foreground hover:underline underline-offset-4">

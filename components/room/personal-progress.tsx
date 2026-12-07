@@ -46,6 +46,7 @@ interface PersonalProgressProps {
   exclusiveAvatars: string[];
   avatarTourId?: string;
   cameraTourId?: string;
+  showInlineAdd?: boolean;
 }
 
 export function PersonalProgress({
@@ -70,6 +71,7 @@ export function PersonalProgress({
   exclusiveAvatars,
   avatarTourId,
   cameraTourId,
+  showInlineAdd = true,
 }: PersonalProgressProps) {
   const { t } = useLanguage();
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
@@ -154,24 +156,24 @@ export function PersonalProgress({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2 px-1 text-[9px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-        <span className="text-[10px] font-bold normal-case tracking-normal text-foreground break-words">
+      <div className="flex flex-wrap items-center gap-2 px-1">
+        <span className="min-w-0 break-words text-sm font-semibold text-foreground">
           {participant.name}
         </span>
         {participant.is_vip && (
-          <Badge className="bg-yellow-500/20 text-yellow-700 border-none text-[8px] h-4 uppercase font-black">
+          <Badge className="border-amber-900/15 bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-950 dark:border-amber-300/25 dark:bg-amber-950 dark:text-amber-100">
             VIP
           </Badge>
         )}
         {isPremium && (
-          <Badge className="bg-indigo-500/20 text-indigo-700 border-none text-[8px] h-4 uppercase font-black">
+          <Badge className="border-border bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">
             Premium
           </Badge>
         )}
         {participant.team && teamLabel && (
           <Badge
             variant="outline"
-            className={`text-[8px] h-4 uppercase font-black ${teamBadgeClass}`}
+            className={`px-2 py-0.5 text-xs font-semibold ${teamBadgeClass}`}
           >
             {teamLabel}
           </Badge>
@@ -224,12 +226,13 @@ export function PersonalProgress({
                 </Button>
               )}
               <div
-                className="min-w-7 text-center text-xl font-black text-primary tabular-nums"
+                className="min-w-10 px-1 py-1 text-center"
                 role="status"
               >
-                {participant.items_eaten}
+                <span className="block text-2xl font-bold leading-none text-primary tabular-nums sm:text-3xl">{participant.items_eaten}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{getItemLabel(participant.items_eaten)}</span>
               </div>
-              {!photoRequired && (
+              {showInlineAdd && !photoRequired && (
                 <Button
                   variant="ghost"
                   size="icon"
@@ -249,7 +252,7 @@ export function PersonalProgress({
                 </Button>
               )}
               </div>
-              {photoModeEnabled && (
+              {photoModeEnabled && (!photoRequired || showInlineAdd) && (
                 <div className="flex flex-1 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-200/20 p-1 shadow-sm dark:bg-amber-900/20">
                   <Button
                     data-tour={cameraTourId}
@@ -277,6 +280,7 @@ export function PersonalProgress({
                       }
                       onPhotoIncrement(participant.id, event);
                     }}
+                    aria-label={t.room.add_item_with_photo}
                     disabled={isUploadingPhoto}
                   >
                     <Camera className="mr-1 h-3.5 w-3.5" />

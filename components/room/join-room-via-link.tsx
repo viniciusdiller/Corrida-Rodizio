@@ -376,7 +376,7 @@ export function JoinRoomViaLink({
                       id="invite-nickname"
                       className="h-11 pl-9 text-lg"
                       autoFocus
-                      placeholder={t.account.username_placeholder}
+                      placeholder={t.room.invite_nickname_placeholder}
                       value={nickname}
                       onChange={(e) => setNickname(sanitizeAlphanumeric(e.target.value))}
                       maxLength={20}
@@ -408,7 +408,7 @@ export function JoinRoomViaLink({
                         <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                           className="h-11 pl-9 text-lg"
-                          placeholder={t.account.username_placeholder}
+                          placeholder={t.room.invite_nickname_placeholder}
                           value={nickname}
                           onChange={(e) => setNickname(sanitizeAlphanumeric(e.target.value))}
                           maxLength={20}
@@ -456,7 +456,7 @@ export function JoinRoomViaLink({
                           <Label>{t.account.username_label}</Label>
                           <Input
                             className="h-11 text-lg"
-                            placeholder={t.account.username_placeholder}
+                            placeholder={t.room.invite_nickname_placeholder}
                             value={username}
                             onChange={(e) => setUsername(sanitizeAlphanumeric(e.target.value))}
                             maxLength={20}
@@ -500,7 +500,7 @@ export function JoinRoomViaLink({
                             <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
                               className="h-11 pl-9 text-lg"
-                              placeholder={t.account.username_placeholder}
+                              placeholder={t.room.invite_nickname_placeholder}
                               value={nickname}
                               onChange={(e) => setNickname(sanitizeAlphanumeric(e.target.value))}
                               maxLength={20}

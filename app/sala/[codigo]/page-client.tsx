@@ -18,7 +18,8 @@ import {
   QrCode,
   UserPlus,
   Camera,
-  Menu,
+  Check,
+  SlidersHorizontal,
   CircleX,
 } from "lucide-react";
 import confetti from "canvas-confetti";
@@ -1822,7 +1823,8 @@ export default function RoomPage() {
   }
 
   return (
-    <main className="min-h-screen px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pt-5">
+    <main className="flex h-dvh flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-3 sm:px-6 sm:pt-5">
       <div className="mx-auto max-w-3xl space-y-4 sm:space-y-5">
         <AppToolbar
           onOpenAccountMenu={loggedUsername ? toggleAccountOverlay : undefined}
@@ -1892,76 +1894,6 @@ export default function RoomPage() {
           </div>
         )}
 
-        {/* Bot??o de Encerrar (Apenas VIP) */}
-        {currentParticipant?.is_vip ? (
-          <div className="flex justify-center">
-            <div className="relative flex w-full gap-2">
-              <Button
-                variant="outline"
-                className="flex-1 min-h-11 rounded-xl font-semibold"
-                onClick={() => setShowManageMenu((prev) => !prev)}
-              >
-                {t.room.manage_players ?? "Gerenciar jogadores"}
-                <Menu className="ml-2 h-4 w-4" />
-              </Button>
-              <Button
-                variant="destructive"
-                className="flex-1 rounded-xl font-bold shadow-lg shadow-destructive/20 cursor-pointer transition-all hover:scale-105"
-                onClick={handleEndRace}
-                disabled={isEnding}
-              >
-                {isEnding ? t.room.ending : t.room.end_race}
-                <CircleX className="ml-2 h-4 w-4" />
-              </Button>
-              {showManageMenu && (
-                <>
-                  <button
-                    type="button"
-                    className="fixed inset-0 z-30"
-                    onClick={() => setShowManageMenu(false)}
-                    aria-label="Close"
-                  />
-                  <div className="absolute left-0 right-0 top-full z-40 mt-2 w-full rounded-2xl border border-muted/60 bg-background/95 p-3 shadow-xl">
-                    <p className="px-1 pb-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                      {t.common.players ?? "Jogadores"}
-                    </p>
-                    <div className="max-h-64 overflow-auto space-y-1">
-                      {participants.map((p) => (
-                        <div
-                          key={p.id}
-                          className="flex items-center justify-between rounded-lg px-2 py-1 text-xs"
-                        >
-                          <span className="font-semibold truncate">
-                            {p.name}
-                          </span>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            className="h-7 px-2 text-[10px] font-black uppercase"
-                            onClick={() => {
-                              setShowManageMenu(false);
-                              setRemoveTarget(p);
-                            }}
-                            disabled={p.id === currentParticipantId}
-                          >
-                            {t.room.remove_player ?? "Remover"}
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="flex justify-center">
-            <p className="text-xs font-semibold text-primary/80">
-              {t.room.vip_only_end}
-            </p>
-          </div>
-        )}
-
         {/* Sele????o de Time */}
         {race.is_team_mode &&
           currentParticipant &&
@@ -1994,7 +1926,60 @@ export default function RoomPage() {
             isPremium={isPremiumPlayer}
             unlockedPremiumAvatars={unlockedPremiumAvatars}
             exclusiveAvatars={exclusiveAvatars}
+            showInlineAdd={false}
           />
+        )}
+
+        {currentParticipant?.is_vip && (
+          <section className="space-y-2">
+            <Button
+              type="button"
+              variant="ghost"
+              aria-expanded={showManageMenu}
+              aria-controls="race-host-controls"
+              onClick={() => setShowManageMenu((open) => !open)}
+              className="min-h-11"
+            >
+              <SlidersHorizontal aria-hidden="true" />
+              {t.room.manage_players}
+            </Button>
+            <div id="race-host-controls" hidden={!showManageMenu} className="rounded-2xl border border-border bg-card p-3">
+              <div className="max-h-64 divide-y divide-border overflow-auto">
+                {participants.map((player) => (
+                  <div key={player.id} className="flex items-center justify-between gap-2 py-1.5 text-sm">
+                    <span className="min-w-0 break-words font-medium">{player.name}</span>
+                    {player.id !== currentParticipantId && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setShowManageMenu(false);
+                          setRemoveTarget(player);
+                        }}
+                        className="min-h-10 shrink-0"
+                      >
+                        {t.room.remove_player}
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  setShowManageMenu(false);
+                  handleEndRace();
+                }}
+                disabled={isEnding}
+                className="mt-3 min-h-11"
+              >
+                <CircleX aria-hidden="true" />
+                {isEnding ? t.room.ending : t.room.end_race}
+              </Button>
+            </div>
+          </section>
         )}
 
         {showWelcomePremiumGrid && (
@@ -2148,61 +2133,47 @@ export default function RoomPage() {
         )}
       </div>
 
-      {currentParticipant && (
-        <div className="fixed right-6 flex flex-col items-end gap-2 pb-[env(safe-area-inset-bottom)] bottom-6 z-50">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            onChange={handlePhotoSelected}
-          />
-          <Button
-            size="icon"
-            className={`relative h-14 w-14 overflow-hidden rounded-2xl border border-primary/40 text-primary-foreground shadow-lg ${
-              isAddCooldownActive || isUploadingPhoto
-                ? "opacity-50 grayscale"
-                : ""
-            }`}
-            onClick={(event) =>
-              isPhotoRequired
-                ? handlePhotoIncrement(currentParticipant.id, event)
-                : handleUpdateCount(currentParticipant.id, 1, event)
-            }
-            aria-label={`+1 · ${isPhotoRequired ? t.room.add_item_with_photo : t.room.add_item}`}
-            disabled={isUploadingPhoto}
-          >
-            {isAddCooldownActive && (
-              <span
-                className="pointer-events-none absolute inset-0 bg-white/20 cooldown-fill"
-                style={{ "--cooldown-duration": `${addCooldownMs}ms` }}
-              />
-            )}
-            {isPhotoRequired ? (
-              <div className="relative z-10 flex flex-col items-center leading-none">
-                <Camera className="h-5 w-5" />
-                <span className="text-[10px] font-black">+1</span>
-              </div>
-            ) : (
-              <span className="relative z-10 text-lg font-black leading-none">
-                +1
-              </span>
-            )}
-          </Button>
-        </div>
-      )}
-
-      <div className="fixed left-4 bottom-4 sm:left-6 sm:bottom-6 pb-[env(safe-area-inset-bottom)] z-40">
-        <Button
-          variant="outline"
-          onClick={() => router.replace("/")}
-          className="rounded-xl font-semibold gap-2 shadow-sm bg-background/90 backdrop-blur"
-        >
-          <LogOut aria-hidden="true" className="h-4 w-4" />
-          {t.common.exit}
-        </Button>
       </div>
+      <footer className="shrink-0 border-t border-border bg-card px-4 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.replace("/")}
+            className="min-h-11"
+          >
+            <LogOut aria-hidden="true" />
+            {t.common.exit}
+          </Button>
+          {currentParticipant && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handlePhotoSelected}
+              />
+              <Button
+                type="button"
+                className={`relative min-h-11 min-w-32 overflow-hidden ${isAddCooldownActive || isUploadingPhoto ? "opacity-65" : ""}`}
+                onClick={(event) => handleUpdateCount(currentParticipant.id, 1, event)}
+                aria-label={`+1 · ${isPhotoRequired ? t.room.add_item_with_photo : t.room.add_item}`}
+                disabled={isUploadingPhoto}
+              >
+                {isAddCooldownActive && (
+                  <span className="pointer-events-none absolute inset-0 bg-white/20 cooldown-fill" />
+                )}
+                {isPhotoRequired && (photoSendStatus === "success"
+                  ? <Check aria-hidden="true" />
+                  : <Camera aria-hidden="true" />)}
+                <span className="relative">+1 {getItemLabel(1)}</span>
+              </Button>
+            </>
+          )}
+        </div>
+      </footer>
 
       {/* OVERLAYS E MODAIS (Settings, Logout, etc) */}
       {removeTarget && (
