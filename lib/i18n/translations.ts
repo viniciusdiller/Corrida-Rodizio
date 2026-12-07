@@ -28,7 +28,9 @@ export const translations = {
     },
     home: {
       create_race: "Criar Competição",
-      join_race: "Já tem um código? Entrar na sala",
+      join_race: "Entrar em uma corrida",
+      create_room_note: "Abra uma sala e convide seu grupo.",
+      join_room_note: "Já tem uma sala? Use o código ou o link do anfitrião.",
       create_title: "Criar Competição",
       join_title: "Entrar na Arena",
       codename_label: "Seu Codinome",
@@ -184,8 +186,11 @@ export const translations = {
       login_to_use_camera: "Faça login para usar o modo câmera.",
       status_in_progress: "Em andamento",
       status_closed: "Encerrada",
-      share_invite_help:
-        "Copie o link acima e mande para seus amigos. A corrida começa quando houver 2 pessoas na mesa.",
+      invite_friends: "Convide seus amigos",
+      share_invite_help: "Envie o mesmo link para todo mundo. Cada jogador abre o convite no próprio celular e escolhe Entrar na Disputa.",
+      share_invite: "Compartilhar convite",
+      show_invite_qr: "Mostrar código QR",
+      invited_player_hint: "Digite seu codinome para jogar nesta sala. Como espectador, você só acompanha.",
       cooldown_messages: [
         "Respira campeão, isso não é maratona.",
         "Já pensou em mastigar?",
@@ -564,7 +569,9 @@ export const translations = {
     },
     home: {
       create_race: "Create Competition",
-      join_race: "Have a code? Join room",
+      join_race: "Join a race",
+      create_room_note: "Open a room and invite your group.",
+      join_room_note: "Already have a room? Use the host’s code or link.",
       create_title: "Create Competition",
       join_title: "Enter the Arena",
       codename_label: "Your Codename",
@@ -719,8 +726,11 @@ export const translations = {
       login_to_use_camera: "Log in to use camera mode.",
       status_in_progress: "In progress",
       status_closed: "Ended",
-      share_invite_help:
-        "Copy the link above and send it to your friends. The race starts when there are 2 people at the table.",
+      invite_friends: "Invite your friends",
+      share_invite_help: "Send everyone the same link. Each player opens it on their own phone and chooses Join the Race.",
+      share_invite: "Share invite",
+      show_invite_qr: "Show QR code",
+      invited_player_hint: "Enter your nickname to play in this room. Spectators can watch.",
       cooldown_messages: [
         "Breathe champion, it's not a marathon.",
         "Have you thought about chewing?",
@@ -1098,7 +1108,9 @@ export const translations = {
     },
     home: {
       create_race: "Créer une compétition",
-      join_race: "Avez-vous un code ? Rejoindre la salle",
+      join_race: "Rejoindre une course",
+      create_room_note: "Ouvre une salle et invite ton groupe.",
+      join_room_note: "Une salle est déjà ouverte ? Utilise le code ou le lien de l’hôte.",
       create_title: "Créer une compétition",
       join_title: "Entrer dans l’arène",
       codename_label: "Votre pseudo",
@@ -1254,8 +1266,11 @@ export const translations = {
       login_to_use_camera: "Connectez-vous pour utiliser le mode caméra.",
       status_in_progress: "En cours",
       status_closed: "Terminée",
-      share_invite_help:
-        "Copiez le lien ci-dessus et envoyez-le à vos amis. La course commence quand il y a 2 personnes à table.",
+      invite_friends: "Invite tes amis",
+      share_invite_help: "Envoie le même lien à tout le monde. Chaque joueur l’ouvre sur son téléphone et choisit Rejoindre la course.",
+      share_invite: "Partager l’invitation",
+      show_invite_qr: "Afficher le code QR",
+      invited_player_hint: "Saisis ton pseudo pour jouer dans cette salle. Les spectateurs peuvent suivre la course.",
       cooldown_messages: [
         "Respire champion, ce n’est pas un marathon.",
         "Tu as pensé à mâcher ?",
@@ -1635,7 +1650,9 @@ export const translations = {
     },
     home: {
       create_race: "Crear Competición",
-      join_race: "¿Ya tienes código? Entrar",
+      join_race: "Unirse a una carrera",
+      create_room_note: "Abre una sala e invita a tu grupo.",
+      join_room_note: "¿Ya hay una sala? Usa el código o el enlace del anfitrión.",
       create_title: "Crear Competición",
       join_title: "Entrar a la Arena",
       codename_label: "Tu Apodo",
@@ -1791,8 +1808,11 @@ export const translations = {
       login_to_use_camera: "Inicia sesión para usar el modo cámara.",
       status_in_progress: "En curso",
       status_closed: "Finalizada",
-      share_invite_help:
-        "Copia el enlace de arriba y envíalo a tus amigos. La carrera comienza cuando haya 2 personas en la mesa.",
+      invite_friends: "Invita a tus amigos",
+      share_invite_help: "Envía el mismo enlace a todos. Cada jugador lo abre en su teléfono y pulsa Entrar a la Carrera.",
+      share_invite: "Compartir invitación",
+      show_invite_qr: "Mostrar código QR",
+      invited_player_hint: "Escribe tu apodo para jugar en esta sala. Los espectadores pueden seguir la carrera.",
       cooldown_messages: [
         "Respira campeón, esto no es un maratón.",
         "¿Has pensado en masticar?",

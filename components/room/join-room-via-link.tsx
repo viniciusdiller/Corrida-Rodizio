@@ -320,7 +320,9 @@ export function JoinRoomViaLink({
           <p className="text-muted-foreground">
             {t.room.competition_of}{" "}
             <span className="font-bold text-foreground">{foodTypeLabel}</span>
+            <span className="ml-2 font-mono text-sm">{roomCode}</span>
           </p>
+          <p className="text-sm text-muted-foreground">{t.room.invited_player_hint}</p>
         </div>
 
         <Card className="p-1 border-2 border-primary/20 shadow-xl bg-background/60 backdrop-blur overflow-hidden">
@@ -361,10 +363,11 @@ export function JoinRoomViaLink({
             {mode === "guest" ? (
               <div className="space-y-4 animate-in fade-in slide-in-from-left-4 duration-300">
                 <div className="space-y-2">
-                  <Label>{t.room.enter_nickname_to_join}</Label>
+                  <Label htmlFor="invite-nickname">{t.room.enter_nickname_to_join}</Label>
                   <div className="relative">
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
+                      id="invite-nickname"
                       className="h-11 pl-9 text-lg"
                       autoFocus
                       placeholder={t.account.username_placeholder}

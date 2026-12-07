@@ -13,8 +13,7 @@ import {
   Plus,
   ChevronLeft,
   Settings,
-  Check,
-  Copy,
+  Share2,
   QrCode,
   UserPlus,
   Camera,
@@ -401,18 +400,28 @@ export default function RoomPage() {
     }
   }, [hasPhotoTimeline, raceView]);
 
+  const getInviteUrl = () => buildRoomInviteUrl(window.location.origin, roomCode, language);
+
   const handleCopyCode = async () => {
-    const lang = normalizeInviteLanguage(
-      language ?? localStorage.getItem("rodizio-lang"),
-    );
-    const inviteUrl = buildRoomInviteUrl(window.location.origin, roomCode, lang);
     try {
-      await navigator.clipboard.writeText(inviteUrl);
+      await navigator.clipboard.writeText(getInviteUrl());
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error(t.room.copy_link_error);
     }
+  };
+
+  const handleShareInvite = async () => {
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: "Rodízio Race", url: getInviteUrl() });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+    await handleCopyCode();
   };
 
   const handleOpenQrPage = () => {
@@ -1854,6 +1863,28 @@ export default function RoomPage() {
           onCopyCode={handleCopyCode}
           onOpenQrCode={handleOpenQrPage}
         />
+        {participants.length === 1 && (
+          <section aria-labelledby="room-invite-heading" className="space-y-3 rounded-2xl border border-primary/25 bg-card p-4 shadow-sm sm:p-5">
+            <h2 id="room-invite-heading" className="text-lg font-bold">
+              {currentParticipant ? t.room.invite_friends : t.room.waiting_participants}
+            </h2>
+            {currentParticipant && (
+              <>
+                <p className="text-sm text-muted-foreground">{t.room.share_invite_help}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" className="min-h-11 flex-1 sm:flex-none" onClick={handleShareInvite}>
+                    <Share2 aria-hidden="true" />
+                    <span aria-live="polite">{copied ? t.common.copied : t.room.share_invite}</span>
+                  </Button>
+                  <Button type="button" variant="outline" className="min-h-11 flex-1 sm:flex-none" onClick={handleOpenQrPage}>
+                    <QrCode aria-hidden="true" />
+                    {t.room.show_invite_qr}
+                  </Button>
+                </div>
+              </>
+            )}
+          </section>
+        )}
         {loadError === "connection" && (
           <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground">
             <p>{t.room.room_load_note}</p>
@@ -2105,67 +2136,7 @@ export default function RoomPage() {
           </div>
         ) : (
           <>
-            {participants.length === 1 ? (
-              <div className="flex flex-col items-center justify-center py-10 px-4 space-y-4 rounded-xl border-2 border-dashed border-muted/60 bg-muted/5 text-center animate-in fade-in zoom-in duration-500">
-                <div className="flex items-center gap-2 rounded-2xl border border-muted/60 bg-background/60 px-3 py-2 shadow-sm">
-                  <div className="text-right leading-none">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                      {t.common.room}
-                    </p>
-                    <p className="font-mono font-bold text-lg leading-none">
-                      {roomCode}
-                    </p>
-                  </div>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={handleCopyCode}
-                    aria-label={copied ? t.common.copied : t.room.copy_link}
-                    className="h-9 w-9 rounded-xl border border-muted/50 bg-background/80 hover:cursor-pointer"
-                  >
-                    {copied ? (
-                      <Check className="h-4 w-4 text-green-500" />
-                    ) : (
-                      <Copy className="h-4 w-4" />
-                    )}
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={handleOpenQrPage}
-                    className="h-9 w-9 rounded-xl border border-muted/50 bg-background/80 hover:cursor-pointer"
-                    aria-label={
-                      language === "en"
-                        ? "Open room QR code"
-                        : language === "es"
-                          ? "Abrir QR de la sala"
-                          : language === "fr"
-                            ? "Ouvrir le QR de la salle"
-                            : "Abrir QR da sala"
-                    }
-                    title={
-                      language === "en"
-                        ? "Open room QR code"
-                        : language === "es"
-                          ? "Abrir QR de la sala"
-                          : language === "fr"
-                            ? "Ouvrir le QR de la salle"
-                            : "Abrir QR da sala"
-                    }
-                  >
-                    <QrCode className="h-4 w-4" />
-                  </Button>
-                </div>
-                <div className="space-y-1">
-                  <h2 className="font-semibold text-lg text-foreground">
-                    {t.room.waiting_participants}
-                  </h2>
-                  <p className="text-xs text-muted-foreground max-w-[280px] mx-auto">
-                    {t.room.share_invite_help}
-                  </p>
-                </div>
-              </div>
-            ) : participants.length >= 2 ? (
+            {participants.length >= 2 ? (
               <RaceTrack
                 participants={participants}
                 isTeamMode={race.is_team_mode}
