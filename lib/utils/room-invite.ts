@@ -20,6 +20,7 @@ export function buildRoomInviteUrl(
   language?: string | null,
 ) {
   const url = new URL(buildRoomInvitePath(roomCode, language), origin);
+  url.searchParams.set("invite", "1");
   return url.toString();
 }
 

@@ -1,19 +1,9 @@
+import { isSameOrigin } from "@/lib/analytics/same-origin";
 import { trafficSections, type TrafficSection } from "@/lib/admin/statistics";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function POST(request: Request) {
-  const requestUrl = new URL(request.url);
-  const origin = request.headers.get("origin");
-  const fetchSite = request.headers.get("sec-fetch-site");
-  const forwardedHost = request.headers.get("host") ?? requestUrl.host;
-
-  try {
-    if (!origin || new URL(origin).host !== forwardedHost || (fetchSite && fetchSite !== "same-origin")) {
-      return new Response(null, { status: 403 });
-    }
-  } catch {
-    return new Response(null, { status: 403 });
-  }
+  if (!isSameOrigin(request)) return new Response(null, { status: 403 });
 
   // The client sends one short category. Bound the bytes before validating it.
   const reader = request.body?.getReader();

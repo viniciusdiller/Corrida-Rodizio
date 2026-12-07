@@ -1816,6 +1816,7 @@ export default function RoomPage() {
       <JoinRoomViaLink
         race={race}
         roomCode={roomCode}
+        trackInvite={searchParams.get("invite") === "1"}
         onJoin={handleJoinFromInvite}
         onBack={() => router.push("/")}
       />

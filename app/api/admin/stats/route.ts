@@ -22,12 +22,15 @@ export async function GET(request: Request) {
   const days = range === "all" ? null : range;
 
   try {
-    const { data, error } = await createAdminClient().rpc("get_admin_statistics", {
-      p_days: days,
-      p_username: username,
-    });
+    const supabase = createAdminClient();
+    const [{ data, error }, funnel] = await Promise.all([
+      supabase.rpc("get_admin_statistics", { p_days: days, p_username: username }),
+      username ? null : supabase.rpc("get_admin_race_funnel", { p_days: days }),
+    ]);
     if (error || !data) throw error ?? new Error("Missing statistics");
-    return NextResponse.json(data, { headers });
+    if (funnel?.error) console.error("Could not load race invite funnel", funnel.error);
+    const report = username ? data : { ...data, raceFunnel: funnel?.data ?? null };
+    return NextResponse.json(report, { headers });
   } catch (error) {
     console.error("Could not load admin statistics", error);
     return NextResponse.json({ error: "Could not load statistics" }, { status: 500, headers });

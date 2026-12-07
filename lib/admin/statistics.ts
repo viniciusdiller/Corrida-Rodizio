@@ -14,7 +14,17 @@ export type AdminTotals = {
 export const trafficSections = ["home", "races", "guides", "other"] as const;
 export type TrafficSection = (typeof trafficSections)[number];
 
+export type AdminRaceFunnel = {
+  trackedSince: string | null;
+  roomsCreated: number;
+  roomsWithInviteOpened: number;
+  roomsWithSecondPlayer: number;
+  roomsWithSecondPlayerAfterInvite: number;
+  medianSecondsToSecondPlayer: number | null;
+};
+
 export type AdminStatistics = AdminTotals & {
+  raceFunnel: AdminRaceFunnel | null;
   period: {
     days: Exclude<StatsRange, "all"> | null;
     granularity: "day" | "month";

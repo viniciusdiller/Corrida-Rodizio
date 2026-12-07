@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import { isAlphanumericOnly, sanitizeAlphanumeric } from "@/lib/utils/username-v
 interface JoinRoomViaLinkProps {
   race: Race;
   roomCode: string;
+  trackInvite: boolean;
   onJoin: () => void;
   onBack: () => void;
 }
@@ -30,6 +31,7 @@ interface JoinRoomViaLinkProps {
 export function JoinRoomViaLink({
   race,
   roomCode,
+  trackInvite,
   onJoin,
   onBack,
 }: JoinRoomViaLinkProps) {
@@ -48,6 +50,16 @@ export function JoinRoomViaLink({
   const [nickname, setNickname] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const recordedRoom = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!trackInvite || recordedRoom.current === roomCode) return;
+    recordedRoom.current = roomCode;
+    void fetch(`/api/analytics/invite-open/${encodeURIComponent(roomCode)}`, {
+      method: "POST",
+      keepalive: true,
+    }).catch(() => undefined);
+  }, [roomCode, trackInvite]);
 
   useEffect(() => {
     const stored = localStorage.getItem("rodizio-race-login");

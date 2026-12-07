@@ -113,7 +113,7 @@ export function RoomQrPage({ roomCode, isSpectator }: RoomQrPageProps) {
   };
 
   const handleOpenInvite = () => {
-    const targetUrl = inviteUrl || invitePath;
+    const targetUrl = inviteUrl || buildRoomInviteUrl(window.location.origin, roomCode, language);
     window.open(targetUrl, "_blank", "noopener,noreferrer");
   };
 

@@ -9,7 +9,7 @@ import {
 } from "recharts";
 import { Button } from "@/components/ui/button";
 import {
-  statsRanges, type AdminStatistics, type AdminTotals, type StatsRange,
+  statsRanges, type AdminRaceFunnel, type AdminStatistics, type AdminTotals, type StatsRange,
 } from "@/lib/admin/statistics";
 
 const counts = new Intl.NumberFormat("en");
@@ -36,6 +36,19 @@ const sectionLabels = {
 const formatDay = (day: string) => dates.format(new Date(day + "T00:00:00Z"));
 const formatMonth = (day: string) => months.format(new Date(day + "T00:00:00Z"));
 const formatCount = (value: number | null) => value === null ? "—" : counts.format(value);
+const percentages = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 });
+const formatRate = (count: number, total: number) => total === 0 ? "—" : percentages.format(count / total);
+
+function formatElapsed(seconds: number | null) {
+  if (seconds === null) return "—";
+  if (seconds < 1) return "<1 sec";
+
+  const [unit, value] = seconds < 60 ? ["second", seconds] as const
+    : seconds < 3600 ? ["minute", seconds / 60] as const
+    : seconds < 86400 ? ["hour", seconds / 3600] as const
+    : ["day", seconds / 86400] as const;
+  return new Intl.NumberFormat("en", { style: "unit", unit, maximumFractionDigits: 1 }).format(value);
+}
 
 function changeLabel(value: number, previous: number | null) {
   if (previous === null) return "All time";
@@ -164,6 +177,8 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
         ))}
       </dl>
 
+      <RaceInviteFunnel funnel={stats.raceFunnel} />
+
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-surface sm:p-6" aria-labelledby="growth-heading">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -288,6 +303,62 @@ function StatisticsContents({ stats }: { stats: AdminStatistics }) {
         </section>
       </div>
     </>
+  );
+}
+
+function RaceInviteFunnel({ funnel }: { funnel: AdminRaceFunnel | null }) {
+  const total = funnel?.roomsCreated ?? 0;
+  const steps = funnel && [
+    { label: "Room created", count: total },
+    { label: "Shared invite opened", count: funnel.roomsWithInviteOpened },
+    { label: "Second player joined after invite", count: funnel.roomsWithSecondPlayerAfterInvite },
+  ];
+
+  return (
+    <section className="rounded-2xl border border-border bg-card p-4 shadow-surface sm:p-6" aria-labelledby="race-invite-funnel">
+      <h3 id="race-invite-funnel" className="text-lg font-bold tracking-tight">Race invite funnel</h3>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Each step counts rooms created in the selected date range. Invite opens include shared links and QR scans.
+      </p>
+      {!funnel ? (
+        <p className="mt-4 text-sm text-muted-foreground">Funnel data is temporarily unavailable.</p>
+      ) : total === 0 ? (
+        <p className="mt-4 text-sm text-muted-foreground">No rooms were tracked in this range. Tracking starts with newly created rooms.</p>
+      ) : (
+        <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <dl className="space-y-3">
+            {steps?.map(({ label, count }) => (
+              <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5">
+                <dt className="text-sm font-medium">{label}</dt>
+                <dd className="text-right text-sm tabular-nums">
+                  <span className="font-semibold">{formatCount(count)}</span>{" "}
+                  <span className="text-muted-foreground">({formatRate(count, total)})</span>
+                </dd>
+                <div aria-hidden="true" className="col-span-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-primary" style={{ width: `${100 * count / total}%` }} />
+                </div>
+              </div>
+            ))}
+          </dl>
+          <dl className="space-y-4 rounded-xl bg-muted/50 p-4">
+            <div>
+              <dt className="text-xs font-medium text-muted-foreground">Rooms that reached two players</dt>
+              <dd className="mt-1 text-xl font-bold tabular-nums">{formatRate(funnel.roomsWithSecondPlayer, total)}</dd>
+              <dd className="text-xs text-muted-foreground">{formatCount(funnel.roomsWithSecondPlayer)} of {formatCount(total)} rooms, including code joins</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium text-muted-foreground">Median time to second player</dt>
+              <dd className="mt-1 text-xl font-bold tabular-nums">{formatElapsed(funnel.medianSecondsToSecondPlayer)}</dd>
+            </div>
+          </dl>
+        </div>
+      )}
+      {funnel?.trackedSince && (
+        <p className="mt-4 text-xs text-muted-foreground">
+          Tracking began {fullDates.format(new Date(funnel.trackedSince))} (UTC).
+        </p>
+      )}
+    </section>
   );
 }
 
