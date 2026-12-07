@@ -34,7 +34,7 @@ export function LanguageToggle() {
         <Button
           variant="ghost"
           size="sm"
-          title="Alterar idioma / Change language"
+          aria-label={`${labels[language]} · Alterar idioma / Change language`}
           className="h-9 gap-2 rounded-xl border-border bg-background/90 px-3 shadow-sm hover:bg-accent/30"
         >
           <Globe className="h-4 w-4 text-muted-foreground" />

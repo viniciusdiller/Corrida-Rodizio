@@ -209,7 +209,8 @@ export function PersonalProgress({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="relative h-7 w-7 overflow-hidden rounded-full hover:bg-destructive/10 hover:text-destructive active:scale-75 transition-all duration-200 cursor-pointer"
+                  className="relative size-9 overflow-hidden rounded-full hover:bg-destructive/10 hover:text-destructive active:scale-75 transition-all duration-200 cursor-pointer"
+                  aria-label={t.room.remove_item}
                   onClick={(event) => onUpdateCount(participant.id, -1, event)}
                   disabled={participant.items_eaten === 0}
                 >
@@ -223,8 +224,8 @@ export function PersonalProgress({
                 </Button>
               )}
               <div
-                key={participant.items_eaten}
-                className="w-8 text-center text-xl font-black text-primary drop-shadow-sm animate-in zoom-in-50 fade-in slide-in-from-bottom-1 duration-200"
+                className="min-w-7 text-center text-xl font-black text-primary tabular-nums"
+                role="status"
               >
                 {participant.items_eaten}
               </div>
@@ -232,9 +233,10 @@ export function PersonalProgress({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className={`relative h-7 w-7 overflow-hidden rounded-full hover:bg-primary/10 hover:text-primary active:scale-75 transition-all duration-200 cursor-pointer ${
+                  className={`relative size-9 overflow-hidden rounded-full hover:bg-primary/10 hover:text-primary active:scale-75 transition-all duration-200 cursor-pointer ${
                     isAddCooldown ? "opacity-50 grayscale" : ""
                   }`}
+                  aria-label={t.room.add_item}
                   onClick={(event) => onUpdateCount(participant.id, 1, event)}
                 >
                   {isAddCooldown && (

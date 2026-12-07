@@ -54,8 +54,15 @@ export function CreateRaceForm({
     }
   }, [requireTerms]);
 
+  const cannotSubmit = !playerName.trim() || !selectedFood || loading || (requireTerms && !agreed);
+
   return (
-    <div
+    <form
+      aria-label={t.home.create_title}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!cannotSubmit) onCreate();
+      }}
       data-tour="home-create-form"
       className="space-y-5 motion-safe:animate-in motion-safe:fade-in sm:space-y-6"
     >
@@ -237,13 +244,8 @@ export function CreateRaceForm({
         <Button
           size="lg"
           className="w-full h-14 rounded-xl font-bold text-lg shadow-xl shadow-primary/20 cursor-pointer"
-          onClick={onCreate}
-          disabled={
-            !playerName.trim() ||
-            !selectedFood ||
-            loading ||
-            (requireTerms && !agreed)
-          }
+          type="submit"
+          disabled={cannotSubmit}
         >
           {loading ? (
             <>
@@ -258,6 +260,7 @@ export function CreateRaceForm({
           )}
         </Button>
         <Button
+          type="button"
           variant="outline"
           className="min-h-11 w-full font-semibold"
           onClick={onBack}
@@ -265,6 +268,6 @@ export function CreateRaceForm({
           {t.common.back}
         </Button>
       </div>
-    </div>
+    </form>
   );
 }

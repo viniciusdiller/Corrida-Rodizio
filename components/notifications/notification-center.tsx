@@ -134,6 +134,7 @@ export function NotificationCenter({
   }, []);
 
   const badgeLabel = unreadCount > 9 ? "9+" : String(unreadCount);
+  const showBadge = mounted && unreadCount > 0;
 
   const handleNotificationClick = (notification: InboxNotification) => {
     markAsRead(notification.id, notification.scope, notification.source);
@@ -150,22 +151,24 @@ export function NotificationCenter({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={ui.title}
-          className="relative rounded-full border-border bg-background/90 shadow-sm hover:bg-accent/30"
-        >
-          <Bell className="h-5 w-5" />
-          {mounted && unreadCount > 0 ? (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-black text-primary-foreground shadow-sm">
-              {badgeLabel}
-            </span>
-          ) : null}
-        </Button>
-      </DropdownMenuTrigger>
+      <div className="relative inline-flex">
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={showBadge ? `${ui.title} (${badgeLabel})` : ui.title}
+            className="rounded-full border-border bg-background/90 shadow-sm hover:bg-accent/30"
+          >
+            <Bell className="h-5 w-5" />
+          </Button>
+        </DropdownMenuTrigger>
+        {showBadge && (
+          <span aria-hidden="true" className="pointer-events-none absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-black text-primary-foreground shadow-sm">
+            {badgeLabel}
+          </span>
+        )}
+      </div>
 
       <DropdownMenuContent
         align="end"

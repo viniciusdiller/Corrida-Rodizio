@@ -28,18 +28,20 @@ export function HomeHeader({
       </div>
       <div className="mt-2 sm:mt-3">
         <div className="flex flex-col items-center">
-          <img
-            src="/logo-big-light.png"
-            alt="Rodizio Race"
-            className={`block dark:hidden w-auto max-w-full object-contain ${logoSize}`}
-          />
-          <img
-            src="/logo-big-dark.png"
-            alt="Rodizio Race"
-            className={`hidden dark:block w-auto max-w-full object-contain ${logoSize}`}
-          />
+          <h1 id="home-title" tabIndex={-1} className="outline-none">
+            <img
+              src="/logo-big-light.png"
+              alt="Rodízio Race"
+              className={`block dark:hidden w-auto max-w-full object-contain ${logoSize}`}
+            />
+            <img
+              src="/logo-big-dark.png"
+              alt="Rodízio Race"
+              className={`hidden dark:block w-auto max-w-full object-contain ${logoSize}`}
+            />
+          </h1>
           {!isCompact && (
-            <p className="mt-1 text-balance text-xs font-semibold tracking-wider text-muted-foreground uppercase sm:text-sm">
+            <p lang="pt-BR" className="mt-1 text-balance text-xs font-semibold tracking-wider text-muted-foreground uppercase sm:text-sm">
               A elite da comilança competitiva
             </p>
           )}

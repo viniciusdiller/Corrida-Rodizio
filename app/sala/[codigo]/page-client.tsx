@@ -397,14 +397,18 @@ export default function RoomPage() {
     }
   }, [hasPhotoTimeline, raceView]);
 
-  const handleCopyCode = () => {
+  const handleCopyCode = async () => {
     const lang = normalizeInviteLanguage(
       language ?? localStorage.getItem("rodizio-lang"),
     );
     const inviteUrl = buildRoomInviteUrl(window.location.origin, roomCode, lang);
-    navigator.clipboard.writeText(inviteUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error(t.room.copy_link_error);
+    }
   };
 
   const handleOpenQrPage = () => {
@@ -1778,7 +1782,7 @@ export default function RoomPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 via-background to-orange-100 dark:from-black dark:via-zinc-950 dark:to-[#12061a] p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] text-[15px] md:px-8 md:pt-8 md:text-base">
+    <main className="min-h-screen bg-gradient-to-b from-orange-50 via-background to-orange-100 dark:from-black dark:via-zinc-950 dark:to-[#12061a] p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] text-[15px] md:px-8 md:pt-8 md:text-base">
       <div className="mx-auto max-w-2xl space-y-6">
         <RoomHeader
           onExit={() => router.push("/")}
@@ -2080,6 +2084,7 @@ export default function RoomPage() {
                     size="icon"
                     variant="ghost"
                     onClick={handleCopyCode}
+                    aria-label={copied ? t.common.copied : t.room.copy_link}
                     className="h-9 w-9 rounded-xl border border-muted/50 bg-background/80 hover:cursor-pointer"
                   >
                     {copied ? (
@@ -2116,9 +2121,9 @@ export default function RoomPage() {
                   </Button>
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-semibold text-lg text-foreground">
+                  <h2 className="font-semibold text-lg text-foreground">
                     {t.room.waiting_participants}
-                  </h3>
+                  </h2>
                   <p className="text-xs text-muted-foreground max-w-[280px] mx-auto">
                     {t.room.share_invite_help}
                   </p>
@@ -2164,6 +2169,7 @@ export default function RoomPage() {
                 ? handlePhotoIncrement(currentParticipant.id, event)
                 : handleUpdateCount(currentParticipant.id, 1, event)
             }
+            aria-label={`+1 · ${isPhotoRequired ? t.room.add_item_with_photo : t.room.add_item}`}
             disabled={isUploadingPhoto}
           >
             {isAddCooldownActive && (
@@ -2589,6 +2595,6 @@ export default function RoomPage() {
           </div>
         </>
       )}
-    </div>
+    </main>
   );
 }

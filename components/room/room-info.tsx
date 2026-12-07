@@ -48,9 +48,9 @@ export function RoomInfo({
             />
           </div>
           <div className="space-y-0 sm:space-y-0.5">
-            <h2 className="text-[10px] font-black uppercase tracking-[0.25em] text-primary sm:text-xs sm:tracking-[0.3em]">
+            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary sm:text-xs sm:tracking-[0.3em]">
               {t.room.competition_of}
-            </h2>
+            </p>
             <h1 className="text-3xl font-black capitalize sm:text-4xl">
               {foodTypeLabel}
             </h1>
@@ -107,7 +107,7 @@ export function RoomInfo({
 
         <span className="w-1 h-1 bg-muted rounded-full" />
 
-        <span className="text-primary animate-pulse">● {t.common.live}</span>
+        <span className="text-primary motion-safe:animate-pulse">● {t.common.live}</span>
       </div>
     </div>
   );

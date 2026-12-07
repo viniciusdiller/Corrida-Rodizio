@@ -13,7 +13,7 @@ export default function TermsPage() {
   const terms = t.terms_page;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,var(--tw-gradient-stops))] from-orange-100/50 via-background to-background dark:from-purple-950/50 dark:via-black dark:to-black px-6 pb-12 pt-10">
+    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,var(--tw-gradient-stops))] from-orange-100/50 via-background to-background dark:from-purple-950/50 dark:via-black dark:to-black px-6 pb-12 pt-10">
       <div className="mx-auto max-w-3xl space-y-8">
         <div className="flex justify-between items-center mb-6">
           <Button
@@ -58,6 +58,6 @@ export default function TermsPage() {
           ))}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

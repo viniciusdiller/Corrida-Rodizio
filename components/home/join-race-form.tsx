@@ -34,8 +34,15 @@ export function JoinRaceForm({
   const [agreed, setAgreed] = useState(false);
   const hasName = isSpectator || !!playerName.trim();
 
+  const cannotSubmit = !hasName || !roomCode.trim() || loading || !agreed;
+
   return (
-    <div
+    <form
+      aria-label={t.home.join_title}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!cannotSubmit) onJoin();
+      }}
       data-tour="home-join-form"
       className="space-y-5 motion-safe:animate-in motion-safe:fade-in sm:space-y-6"
     >
@@ -149,8 +156,8 @@ export function JoinRaceForm({
       <div className="space-y-3">
         <Button
           className="w-full h-14 rounded-xl font-bold text-lg shadow-xl shadow-primary/20 cursor-pointer"
-          onClick={onJoin}
-          disabled={!hasName || !roomCode.trim() || loading || !agreed}
+          type="submit"
+          disabled={cannotSubmit}
         >
           {loading ? (
             <>
@@ -165,6 +172,7 @@ export function JoinRaceForm({
           )}
         </Button>
         <Button
+          type="button"
           variant="outline"
           className="min-h-11 w-full font-semibold"
           onClick={onBack}
@@ -172,6 +180,6 @@ export function JoinRaceForm({
           {t.common.back}
         </Button>
       </div>
-    </div>
+    </form>
   );
 }

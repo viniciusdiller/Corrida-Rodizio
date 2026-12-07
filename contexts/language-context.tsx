@@ -24,6 +24,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   // Começamos sempre com 'pt' para garantir que o servidor consiga renderizar
   const [language, setLanguage] = useState<Language>("pt");
 
+  useEffect(() => {
+    document.documentElement.lang = language === "pt" ? "pt-BR" : language;
+  }, [language]);
+
   const normalizeLanguage = (value?: string | null): Language | null => {
     if (!value) return null;
     const normalized = value.toLowerCase();

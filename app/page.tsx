@@ -1449,6 +1449,7 @@ export default function Home() {
           }}
         />
       )}
+      <main>
       <div className="mx-auto max-w-xl space-y-6">
         <div className="space-y-3">
           <HomeHeader
@@ -1599,6 +1600,7 @@ export default function Home() {
         loginCode={loginCode}
       />
       <HomeInfoSection />
+      </main>
       <footer className="mt-8 mb-4 space-y-3 text-center text-[10px] text-muted-foreground uppercase font-medium tracking-wider">
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <Link

@@ -103,9 +103,8 @@ export function RaceTrack({
   isTeamMode,
   viewerLoginCode,
 }: RaceTrackProps) {
-  const [enableAnimations, setEnableAnimations] = useState(true);
-  const [isPreferenceReady, setIsPreferenceReady] = useState(false);
-  const [preferenceKey, setPreferenceKey] = useState<string | null>(null);
+  const [enableAnimations, setEnableAnimations] = useState(false);
+  const preferenceKey = getAnimationsStorageKey(viewerLoginCode);
   const { t } = useLanguage();
 
   // Armazena timestamp e as partículas geradas
@@ -215,27 +214,15 @@ export function RaceTrack({
   }, [trackSpeed]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    setIsPreferenceReady(false);
-    const storageKey = getAnimationsStorageKey(viewerLoginCode);
-    setPreferenceKey(storageKey);
-    const storedPreference = localStorage.getItem(storageKey);
-    if (storedPreference === "0") {
-      setEnableAnimations(false);
-    } else if (storedPreference === "1") {
-      setEnableAnimations(true);
-    } else {
-      setEnableAnimations(true);
-    }
-    setIsPreferenceReady(true);
-  }, [viewerLoginCode]);
-
-  useEffect(() => {
-    if (!isPreferenceReady || !preferenceKey || typeof window === "undefined") {
-      return;
-    }
-    localStorage.setItem(preferenceKey, enableAnimations ? "1" : "0");
-  }, [enableAnimations, isPreferenceReady, preferenceKey]);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const refresh = () => {
+      const preference = localStorage.getItem(preferenceKey);
+      setEnableAnimations(preference === "1" || (preference !== "0" && !reducedMotion.matches));
+    };
+    refresh();
+    reducedMotion.addEventListener("change", refresh);
+    return () => reducedMotion.removeEventListener("change", refresh);
+  }, [preferenceKey]);
 
   useEffect(() => {
     if (!enableAnimations) {
@@ -441,8 +428,13 @@ export function RaceTrack({
       <div className="flex items-center justify-between px-1">
         <button
           type="button"
-          onClick={() => setEnableAnimations(!enableAnimations)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-muted/50 px-2 py-1 text-[9px] font-black uppercase tracking-widest text-muted-foreground transition hover:text-foreground"
+          aria-pressed={enableAnimations}
+          onClick={() => {
+            const next = !enableAnimations;
+            localStorage.setItem(preferenceKey, next ? "1" : "0");
+            setEnableAnimations(next);
+          }}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-muted/75 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-muted-foreground transition hover:text-foreground"
         >
           {enableAnimations ? (
             <Zap className="h-3 w-3 text-yellow-500 fill-yellow-500" />

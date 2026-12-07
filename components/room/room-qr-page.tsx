@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { ArrowLeft, Copy, ExternalLink, QrCode } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -22,6 +22,7 @@ const copy = {
     back: "Voltar para a sala",
     copy: "Copiar link",
     copied: "Link copiado",
+    copyError: "Não foi possível copiar. Copie o endereço exibido.",
     open: "Abrir link",
   },
   en: {
@@ -32,6 +33,7 @@ const copy = {
     back: "Back to room",
     copy: "Copy link",
     copied: "Link copied",
+    copyError: "Could not copy. Copy the displayed address.",
     open: "Open link",
   },
   es: {
@@ -42,6 +44,7 @@ const copy = {
     back: "Volver a la sala",
     copy: "Copiar enlace",
     copied: "Enlace copiado",
+    copyError: "No se pudo copiar. Copia la dirección que aparece.",
     open: "Abrir enlace",
   },
   fr: {
@@ -52,6 +55,7 @@ const copy = {
     back: "Retour a la salle",
     copy: "Copier le lien",
     copied: "Lien copie",
+    copyError: "Impossible de copier. Copiez l’adresse affichée.",
     open: "Ouvrir le lien",
   },
 } as const;
@@ -61,13 +65,18 @@ export function RoomQrPage({ roomCode }: RoomQrPageProps) {
   const { language } = useLanguage();
   const ui = copy[language] ?? copy.pt;
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+  const [origin, setOrigin] = useState("");
   const roomHref = `/sala/${roomCode.toUpperCase()}`;
+  const inviteUrl = origin ? buildRoomInviteUrl(origin, roomCode, language) : "";
 
-  const inviteUrl = useMemo(() => {
-    if (typeof window === "undefined") return "";
-    return buildRoomInviteUrl(window.location.origin, roomCode, language);
-  }, [language, roomCode]);
+  useEffect(() => setOrigin(window.location.origin), []);
+
+  useEffect(() => {
+    if (copyStatus !== "copied") return;
+    const timeout = window.setTimeout(() => setCopyStatus("idle"), 1600);
+    return () => window.clearTimeout(timeout);
+  }, [copyStatus]);
 
   useEffect(() => {
     if (!inviteUrl) return;
@@ -75,12 +84,12 @@ export function RoomQrPage({ roomCode }: RoomQrPageProps) {
     let cancelled = false;
     void QRCode.toDataURL(inviteUrl, {
       width: 720,
-      margin: 1,
+      margin: 4,
       color: {
         dark: "#2b1206",
         light: "#fff7ed",
       },
-    }).then((dataUrl) => {
+    }).then((dataUrl: string) => {
       if (!cancelled) {
         setQrDataUrl(dataUrl);
       }
@@ -93,9 +102,12 @@ export function RoomQrPage({ roomCode }: RoomQrPageProps) {
 
   const handleCopy = async () => {
     if (!inviteUrl) return;
-    await navigator.clipboard.writeText(inviteUrl);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("error");
+    }
   };
 
   const handleOpenInvite = () => {
@@ -104,9 +116,9 @@ export function RoomQrPage({ roomCode }: RoomQrPageProps) {
   };
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,rgba(251,146,60,0.18),transparent_32%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] px-4 py-6 sm:px-6">
+    <main className="min-h-screen bg-background bg-[radial-gradient(circle_at_top,rgba(251,146,60,0.18),transparent_32%)] px-4 py-6 sm:px-6">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Button
             variant="ghost"
             className="rounded-2xl"
@@ -123,24 +135,24 @@ export function RoomQrPage({ roomCode }: RoomQrPageProps) {
         </div>
 
         <Card className="overflow-hidden rounded-[32px] border-orange-200/70 bg-[linear-gradient(180deg,#fff8f1,#fff2e2)] shadow-[0_24px_80px_rgba(120,53,15,0.16)]">
-          <div className="grid gap-8 p-6 md:grid-cols-[1.1fr_0.9fr] md:p-8">
-            <div className="order-1 flex items-center justify-center md:order-2">
-              <div className="rounded-[36px] border border-orange-200 bg-white p-5 shadow-[0_20px_50px_rgba(120,53,15,0.12)]">
+          <div className="grid min-w-0 gap-6 p-4 sm:p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-8 md:p-8">
+            <div className="order-1 flex min-w-0 items-center justify-center md:order-2">
+              <div className="w-full max-w-[360px] rounded-[28px] border border-orange-200 bg-white p-3 sm:p-5 shadow-[0_20px_50px_rgba(120,53,15,0.12)]">
                 {qrDataUrl ? (
                   <img
                     src={qrDataUrl}
                     alt={`${ui.title}: ${roomCode.toUpperCase()}`}
-                    className="h-[280px] w-[280px] rounded-[24px] sm:h-[320px] sm:w-[320px]"
+                    className="aspect-square w-full rounded-[18px]"
                   />
                 ) : (
-                  <div className="flex h-[280px] w-[280px] items-center justify-center rounded-[24px] bg-orange-50 text-sm font-semibold text-orange-800 sm:h-[320px] sm:w-[320px]">
+                  <div className="flex aspect-square w-full items-center justify-center rounded-[18px] bg-orange-50 text-sm font-semibold text-orange-800">
                     QR...
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="order-2 space-y-4 md:order-1">
+            <div className="order-2 min-w-0 space-y-4 md:order-1">
               <div className="space-y-2">
                 <p className="text-[11px] font-black uppercase tracking-[0.24em] text-orange-700">
                   {ui.eyebrow}
@@ -160,15 +172,13 @@ export function RoomQrPage({ roomCode }: RoomQrPageProps) {
                 <p className="mt-2 font-mono text-3xl font-black tracking-[0.18em] text-orange-950">
                   {roomCode.toUpperCase()}
                 </p>
-                <p className="mt-3 break-all text-sm text-orange-950/70">
-                  {inviteUrl}
-                </p>
+                {inviteUrl && <p className="mt-3 break-all text-sm text-orange-950/80 select-all">{inviteUrl}</p>}
               </div>
 
               <div className="flex flex-wrap gap-3">
-                <Button onClick={handleCopy} className="rounded-2xl font-bold">
+                <Button onClick={handleCopy} disabled={!inviteUrl} className="rounded-2xl font-bold">
                   <Copy className="mr-2 h-4 w-4" />
-                  {copied ? ui.copied : ui.copy}
+                  {copyStatus === "copied" ? ui.copied : ui.copy}
                 </Button>
                 <Button
                   variant="outline"
@@ -182,6 +192,9 @@ export function RoomQrPage({ roomCode }: RoomQrPageProps) {
             </div>
           </div>
         </Card>
+        <span className={copyStatus === "error" ? "text-sm text-destructive" : "sr-only"} role="status">
+          {copyStatus === "error" ? ui.copyError : copyStatus === "copied" ? ui.copied : ""}
+        </span>
       </div>
     </main>
   );

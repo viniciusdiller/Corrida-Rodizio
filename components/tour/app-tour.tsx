@@ -293,6 +293,8 @@ export function AppTour({
     accountFlow: AccountFlow;
   } | null>(null);
   const bubbleRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
   const finishCelebrationPlayedRef = useRef(false);
 
   const steps = useMemo<TourStep[]>(
@@ -636,30 +638,12 @@ export function AppTour({
     };
   }, [isRunning, step]);
 
-  useEffect(() => {
-    if (!isRunning) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        handleClose("dismissed");
-        return;
-      }
-
-      if (event.key === "ArrowRight" || event.key === "Enter") {
-        event.preventDefault();
-        handleNext();
-        return;
-      }
-
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        setStepIndex((current) => Math.max(0, current - 1));
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isRunning, stepIndex, steps.length]);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isRunning || !dialog) return;
+    if (!dialog.open) dialog.showModal();
+    titleRef.current?.focus({ preventScroll: true });
+  }, [isRunning, stepIndex]);
 
   useEffect(() => {
     if (!isRunning || step?.id !== "done" || finishCelebrationPlayedRef.current) {
@@ -671,6 +655,7 @@ export function AppTour({
     const bursts = [
       window.setTimeout(() => {
         confetti({
+          disableForReducedMotion: true,
           particleCount: 110,
           angle: 60,
           spread: 72,
@@ -681,6 +666,7 @@ export function AppTour({
       }, 0),
       window.setTimeout(() => {
         confetti({
+          disableForReducedMotion: true,
           particleCount: 110,
           angle: 120,
           spread: 72,
@@ -691,6 +677,7 @@ export function AppTour({
       }, 140),
       window.setTimeout(() => {
         confetti({
+          disableForReducedMotion: true,
           particleCount: 140,
           spread: 95,
           origin: { x: 0.5, y: 0.45 },
@@ -731,6 +718,7 @@ export function AppTour({
     setIsRunning(false);
     setSpotlightRect(null);
     restoreHomeState();
+    requestAnimationFrame(() => document.getElementById("home-title")?.focus({ preventScroll: true }));
   };
 
   const handleNext = () => {
@@ -842,9 +830,26 @@ export function AppTour({
             </div>
           )}
 
-          <div
-            className="fixed z-[80]"
+          <dialog
+            ref={dialogRef}
+            aria-labelledby="tour-dialog-title"
+            aria-describedby="tour-dialog-description"
+            className="fixed z-[80] m-0 max-h-[calc(100dvh-24px)] max-w-none overflow-y-auto rounded-[32px] bg-transparent backdrop:bg-transparent"
             style={bubbleStyle}
+            onCancel={(event) => {
+              event.preventDefault();
+              handleClose("dismissed");
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                handleNext();
+              }
+              if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                setStepIndex((current) => Math.max(0, current - 1));
+              }
+            }}
           >
             <div
               ref={bubbleRef}
@@ -858,14 +863,15 @@ export function AppTour({
                       {ui.liveBadge}
                     </span>
                   </div>
-                  <h3 className="text-xl font-black sm:text-2xl">{step.title}</h3>
-                  <p className="text-sm leading-6 text-white/78">{step.body}</p>
+                  <h2 ref={titleRef} id="tour-dialog-title" tabIndex={-1} className="text-xl font-black outline-none sm:text-2xl">{step.title}</h2>
+                  <p id="tour-dialog-description" className="text-sm leading-6 text-white/78">{step.body}</p>
                 </div>
 
                 <Button
                   type="button"
                   size="icon"
                   variant="ghost"
+                  aria-label={ui.skip}
                   onClick={() => handleClose("dismissed")}
                   className="h-10 w-10 shrink-0 rounded-full text-white/70 hover:bg-white/12 hover:text-white"
                 >
@@ -928,7 +934,7 @@ export function AppTour({
                 </div>
               </div>
             </div>
-          </div>
+          </dialog>
         </>
       )}
     </>
