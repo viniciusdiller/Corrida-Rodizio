@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Bell,
@@ -127,11 +127,13 @@ export function NotificationCenter({
   const { markAllAsRead, markAsRead, notifications, unreadCount } =
     useNotifications();
 
-  const badgeLabel = useMemo(() => {
-    if (unreadCount <= 0) return "";
-    if (unreadCount > 9) return "9+";
-    return String(unreadCount);
-  }, [unreadCount]);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const badgeLabel = unreadCount > 9 ? "9+" : String(unreadCount);
 
   const handleNotificationClick = (notification: InboxNotification) => {
     markAsRead(notification.id, notification.scope, notification.source);
@@ -157,7 +159,7 @@ export function NotificationCenter({
           className="relative rounded-full border-border bg-background/90 shadow-sm hover:bg-accent/30"
         >
           <Bell className="h-5 w-5" />
-          {badgeLabel ? (
+          {mounted && unreadCount > 0 ? (
             <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-black text-primary-foreground shadow-sm">
               {badgeLabel}
             </span>
