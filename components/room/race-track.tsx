@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Participant } from "@/types/database";
 import { Card } from "@/components/ui/card";
 import { getAvatarUrl, isGifAvatar, isImageAvatar } from "@/lib/utils/avatars";
 import { Gem, Trophy, Zap, ZapOff } from "lucide-react";
 import { useLanguage } from "@/contexts/language-context";
 import type { RaceMotion } from "@/lib/hooks/use-race-motion";
+import { RaceSpeedTail } from "@/components/room/race-speed-tail";
 
 const TEAM_COLORS: Record<string, string> = {
   AZUL: "text-blue-400",
@@ -201,63 +202,6 @@ export function RaceTrack({
           animation: run-bounce 0.6s infinite ease-in-out;
         }
 
-        @keyframes race-trail-wave {
-          0%, 100% {
-            transform: translateY(0) skewY(-4deg) scaleX(0.94);
-          }
-          25% {
-            transform: translateY(-2px) skewY(4deg) scaleX(1);
-          }
-          50% {
-            transform: translateY(0) skewY(6deg) scaleX(0.96);
-          }
-          75% {
-            transform: translateY(2px) skewY(-3deg) scaleX(0.9);
-          }
-        }
-        .race-speed-trail {
-          scale: 0.88 1;
-          transform-origin: right center;
-          transition: opacity 300ms ease-out, scale 400ms ease-out;
-        }
-        .race-speed-trail[data-boosted="true"] {
-          scale: 1.18 1;
-        }
-        .race-trail-smear {
-          position: absolute;
-          inset: 3px 0;
-          filter: blur(2px);
-          mask-image: linear-gradient(to left, #000 10%, #0009 36%, transparent 95%);
-          transform-origin: right center;
-          animation: race-trail-wave 2.4s infinite ease-in-out;
-        }
-        .race-trail-silhouette {
-          display: block;
-          width: 100%;
-          height: 100%;
-          background: currentColor;
-          mask: var(--race-trail-avatar) center / 100% 100% no-repeat;
-          opacity: 0.55;
-        }
-        .race-trail-streak {
-          position: absolute;
-          right: 0;
-          top: 10%;
-          width: 94%;
-          height: 3px;
-          border-radius: 100% 22% 78% 12%;
-          background: linear-gradient(to left, currentColor, transparent);
-          transform-origin: right center;
-          animation: race-trail-wave 1.8s infinite ease-in-out;
-        }
-        .race-trail-streak + .race-trail-streak {
-          top: 85%;
-          width: 78%;
-          height: 2px;
-          opacity: 0.64;
-          animation-delay: -900ms;
-        }
-
         /* animate-glow (A BOLHA) FOI REMOVIDA DAQUI */
 
         /* Partículas Voando (Dash) */
@@ -396,7 +340,6 @@ export function RaceTrack({
 
             const burstData = effectTrigger[participant.id];
             const burstKey = burstData?.id;
-            const tailProgress = Math.min(1, Math.max(0, (participant.items_eaten - 10) / 8));
             const diffValue = burstData?.diff || 0;
             const avatar = participant.avatar && isImageAvatar(participant.avatar) ? participant.avatar : null;
             return (
@@ -502,23 +445,7 @@ export function RaceTrack({
                     )}
 
                     {moving && participant.items_eaten > 10 && (
-                      <span
-                        aria-hidden="true"
-                        data-boosted={Boolean(burstKey)}
-                        className={`race-speed-trail pointer-events-none absolute right-[calc(100%-1rem)] top-1/2 h-7 -translate-y-1/2 md:h-9 ${isLeader ? "text-orange-300" : "text-white/75"} ${burstKey ? "opacity-100" : "opacity-40"}`}
-                        style={{ width: `${64 + tailProgress * 42}px` }}
-                      >
-                        {avatar && !/\.jpe?g$/i.test(avatar) && (
-                          <span className="race-trail-smear">
-                            <span
-                              className="race-trail-silhouette"
-                              style={{ "--race-trail-avatar": `url("${getAvatarUrl(avatar)}")` } as CSSProperties}
-                            />
-                          </span>
-                        )}
-                        <span className="race-trail-streak" />
-                        <span className="race-trail-streak" />
-                      </span>
+                      <RaceSpeedTail score={participant.items_eaten} boosted={Boolean(burstKey)} leader={isLeader} />
                     )}
 
                     {/* AVATAR COM animate-pop, MAS SEM O GLOW (BOLHA) */}
