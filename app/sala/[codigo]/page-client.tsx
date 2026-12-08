@@ -32,6 +32,8 @@ import { RankingSection } from "@/components/room/ranking-section";
 import { HallOfFame } from "@/components/room/hall-of-fame";
 import { RaceTrack } from "@/components/room/race-track";
 import { RaceStandings } from "@/components/room/race-standings";
+import { RaceLeadNotice } from "@/components/room/race-lead-notice";
+import { useRaceMotion } from "@/lib/hooks/use-race-motion";
 import { RoomUnavailable } from "@/components/room/room-unavailable";
 import { rememberRoom } from "@/lib/utils/recent-room";
 import { LoadingScreen } from "@/components/room/loading-screen";
@@ -1765,6 +1767,13 @@ export default function RoomPage() {
     }
   }, [race?.room_code, race?.is_active, roomCode, currentParticipantId, isSpectator, loggedUsername]);
 
+  const raceMotion = useRaceMotion({
+    raceId: race?.is_active && race.room_code === roomCode ? race.id : null,
+    participants,
+    lastScoreAt: race?.last_score_at,
+    viewerLoginCode: loggedUsername,
+  });
+
   const retryRoom = () => {
     if (!race || race.room_code !== roomCode) setLoading(true);
     void loadRoomData();
@@ -2119,7 +2128,7 @@ export default function RoomPage() {
                 <RaceTrack
                   participants={participants}
                   isTeamMode={race.is_team_mode}
-                  viewerLoginCode={loggedUsername}
+                  motion={raceMotion}
                 />
               ) : null}
 
@@ -2133,6 +2142,8 @@ export default function RoomPage() {
           )}
         </div>
       </div>
+
+      <RaceLeadNotice notice={raceMotion.leadChange} animate={raceMotion.enabled} />
 
       {currentParticipant && (
         <div className="fixed right-6 flex flex-col items-end gap-2 pb-[env(safe-area-inset-bottom)] bottom-6 z-50">

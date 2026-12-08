@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { getAvatarUrl, isGifAvatar, isImageAvatar } from "@/lib/utils/avatars";
 import { Gem, Trophy, Zap, ZapOff } from "lucide-react";
 import { useLanguage } from "@/contexts/language-context";
+import type { RaceMotion } from "@/lib/hooks/use-race-motion";
 
 const TEAM_COLORS: Record<string, string> = {
   AZUL: "text-blue-400",
@@ -32,29 +33,8 @@ type BurstEffect = {
 interface RaceTrackProps {
   participants: Participant[];
   isTeamMode: boolean;
-  viewerLoginCode?: string | null;
+  motion: RaceMotion;
 }
-
-const LOGIN_STORAGE_KEY = "rodizio-race-login";
-const ANIMATIONS_STORAGE_PREFIX = "rodizio-race:animations";
-const GUEST_ANIMATIONS_KEY = `${ANIMATIONS_STORAGE_PREFIX}:guest`;
-
-const getAnimationsStorageKey = (viewerLoginCode?: string | null) => {
-  const normalizedViewer = viewerLoginCode?.trim().toUpperCase();
-  if (normalizedViewer) {
-    return `${ANIMATIONS_STORAGE_PREFIX}:user:${normalizedViewer}`;
-  }
-
-  if (typeof window !== "undefined") {
-    const storedLogin = localStorage.getItem(LOGIN_STORAGE_KEY);
-    const normalizedStoredLogin = storedLogin?.trim().toUpperCase();
-    if (normalizedStoredLogin) {
-      return `${ANIMATIONS_STORAGE_PREFIX}:user:${normalizedStoredLogin}`;
-    }
-  }
-
-  return GUEST_ANIMATIONS_KEY;
-};
 
 function AvatarImage({
   avatar,
@@ -103,10 +83,9 @@ function AvatarImage({
 export function RaceTrack({
   participants,
   isTeamMode,
-  viewerLoginCode,
+  motion,
 }: RaceTrackProps) {
-  const [enableAnimations, setEnableAnimations] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const { enabled: enableAnimations, moving, reducedMotion: prefersReducedMotion } = motion;
   const { t } = useLanguage();
 
   // Armazena timestamp e as partículas geradas
@@ -151,61 +130,42 @@ export function RaceTrack({
     if (Object.keys(gains).length) setEffectTrigger((previous) => ({ ...previous, ...gains }));
   }, [participants, enableAnimations]);
 
-  const trackSpeed = 1.9 / (1 + Math.min(currentMax, 10) / 10);
+  const targetSpeed = moving ? 45 + 110 * (1 - Math.exp(-currentMax * 0.095)) : 0;
   const roadRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [runnerGutter, setRunnerGutter] = useState(0);
   const speedRef = useRef(0);
-  const targetSpeedRef = useRef(0);
-
-
-  useEffect(() => {
-    const pixelsPerSecond = 1400 / (trackSpeed * 11);
-    targetSpeedRef.current = pixelsPerSecond;
-  }, [trackSpeed]);
+  const offsetRef = useRef(0);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const refresh = () => {
-      let enabled = !reducedMotion.matches;
-      try {
-        enabled &&= localStorage.getItem(getAnimationsStorageKey(viewerLoginCode)) !== "0";
-      } catch {
-        // Fall back to the device preference if storage is unavailable.
-      }
-      setPrefersReducedMotion(reducedMotion.matches);
-      setEnableAnimations(enabled);
-      if (!enabled) setEffectTrigger({});
-    };
-    refresh();
-    reducedMotion.addEventListener("change", refresh);
-    return () => reducedMotion.removeEventListener("change", refresh);
-  }, [viewerLoginCode]);
+    if (!enableAnimations) setEffectTrigger({});
+  }, [enableAnimations]);
 
   useEffect(() => {
     const road = roadRef.current;
-    if (!enableAnimations || !road) return;
+    if (!road) return;
+    if (!enableAnimations) {
+      speedRef.current = 0;
+      return;
+    }
+    if (!targetSpeed && speedRef.current < 0.5) return;
 
     let raf = 0;
     let lastFrame: number | null = null;
-    let offset = 0;
     function tick(time: number) {
       if (lastFrame !== null && road) {
         const elapsed = Math.min((time - lastFrame) / 1000, 0.05);
-        speedRef.current += (targetSpeedRef.current - speedRef.current) * (1 - Math.exp(-5 * elapsed));
-        offset = (offset + speedRef.current * elapsed) % 60;
-        road.style.transform = `translateX(${-offset}px)`;
+        speedRef.current += (targetSpeed - speedRef.current) * (1 - Math.exp(-4 * elapsed));
+        offsetRef.current = (offsetRef.current + speedRef.current * elapsed) % 60;
+        road.style.transform = `translateX(${-offsetRef.current}px)`;
       }
       lastFrame = time;
-      raf = requestAnimationFrame(tick);
+      if (targetSpeed || speedRef.current >= 0.5) raf = requestAnimationFrame(tick);
     }
 
     raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      road.style.transform = "";
-    };
-  }, [enableAnimations]);
+    return () => cancelAnimationFrame(raf);
+  }, [enableAnimations, targetSpeed]);
 
   useLayoutEffect(() => {
     const track = trackRef.current;
@@ -226,7 +186,7 @@ export function RaceTrack({
   }, [participants]);
 
   return (
-    <div className="space-y-3 w-full overflow-hidden">
+    <div className="space-y-3 w-full overflow-hidden" data-race-moving={moving}>
       <style jsx global>{`
         @keyframes run-bounce {
           0%,
@@ -341,16 +301,7 @@ export function RaceTrack({
           aria-pressed={enableAnimations}
           disabled={prefersReducedMotion}
           title={prefersReducedMotion ? t.room.animations_reduced_motion : undefined}
-          onClick={() => {
-            const next = !enableAnimations;
-            setEnableAnimations(next);
-            if (!next) setEffectTrigger({});
-            try {
-              localStorage.setItem(getAnimationsStorageKey(viewerLoginCode), next ? "1" : "0");
-            } catch {
-              // The preference still applies for this visit.
-            }
-          }}
+          onClick={motion.toggle}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-muted/75 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-muted-foreground transition hover:text-foreground"
         >
           {enableAnimations ? (
@@ -411,7 +362,7 @@ export function RaceTrack({
             return (
               <div
                 key={participant.id}
-                className="@container relative flex h-16 items-center md:h-20"
+                className={`@container relative flex h-16 items-center md:h-20 ${burstKey && enableAnimations ? "race-lane-score" : ""}`}
               >
                 <div
                   data-leader={isLeader}
@@ -460,14 +411,14 @@ export function RaceTrack({
 
                   <div
                     className={`relative shrink-0 w-fit h-12 md:h-14 flex items-center justify-start ${
-                      enableAnimations ? "animate-avatar" : ""
+                      moving ? "animate-avatar" : ""
                     }`}
                     style={{
                       animationDelay: `${index * 0.15}s`,
                     }}
                   >
                     {/* ANIMAÇÃO 1: Poeira */}
-                    {enableAnimations && (
+                    {moving && (
                       <div className="absolute bottom-1 left-1 w-4 h-4 rounded-full bg-white/20 blur-[2px] animate-dust" />
                     )}
 
@@ -510,8 +461,11 @@ export function RaceTrack({
                       </div>
                     )}
 
-                    {enableAnimations && participant.items_eaten > 10 && (
-                      <span className="race-speed-trail pointer-events-none absolute inset-0" aria-hidden="true">
+                    {moving && participant.items_eaten > 10 && (
+                      <span
+                        className={`race-speed-trail pointer-events-none absolute inset-0 transition-opacity duration-300 ${burstKey ? "opacity-100" : "opacity-40"}`}
+                        aria-hidden="true"
+                      >
                         <span
                           className={`pointer-events-none absolute right-full top-[35%] h-2 translate-x-4 rounded-full bg-gradient-to-l ${
                             isLeader
@@ -547,7 +501,7 @@ export function RaceTrack({
                       {participant.avatar && isImageAvatar(participant.avatar) ? (
                         <AvatarImage
                           avatar={participant.avatar}
-                          enableAnimations={enableAnimations}
+                          enableAnimations={moving}
                         />
                       ) : (
                         <span className="inline-flex h-12 min-w-12 items-center justify-center rounded-full bg-white/10 px-2 text-lg md:h-14 md:min-w-14" />

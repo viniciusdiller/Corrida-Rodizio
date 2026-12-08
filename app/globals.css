@@ -193,3 +193,19 @@ body[data-tour-running="true"] *:not(.tour-allow-motion):not(.tour-allow-motion 
   }
   .cooldown-fill { animation: none !important; }
 }
+
+@keyframes race-lead-reveal {
+  0% { opacity: 0; scale: 0.9; }
+  13%, 78% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 0.98; }
+}
+
+@keyframes race-lane-flash {
+  from { background-color: rgb(251 191 36 / 16%); }
+  to { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .race-lead-notice { animation: race-lead-reveal 2s var(--motion-ease-out) both; }
+  .race-lane-score { animation: race-lane-flash 700ms var(--motion-ease-out) both; }
+}

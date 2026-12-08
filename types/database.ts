@@ -7,6 +7,7 @@ export interface Race {
   room_code: string;
   created_at: string;
   ended_at: string | null;
+  last_score_at?: string | null;
   is_active: boolean;
   is_team_mode: boolean;
   photo_mode?: boolean;

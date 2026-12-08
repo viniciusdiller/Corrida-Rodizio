@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRaceMotion } from "@/lib/hooks/use-race-motion";
 import {
   CircleX,
   Menu,
@@ -141,6 +142,12 @@ export function TourDemoRace({ active, stepId }: TourDemoRaceProps) {
   const currentParticipant =
     participants.find((participant) => participant.id === currentParticipantId) ??
     null;
+  const raceMotion = useRaceMotion({
+    raceId: active ? DEMO_RACE.id : null,
+    participants,
+    viewerLoginCode: currentParticipant?.login_code,
+    demo: true,
+  });
   const totalItems = participants.reduce(
     (sum, participant) => sum + participant.items_eaten,
     0,
@@ -368,7 +375,7 @@ export function TourDemoRace({ active, stepId }: TourDemoRaceProps) {
                 <RaceTrack
                   participants={participants}
                   isTeamMode={DEMO_RACE.is_team_mode}
-                  viewerLoginCode={currentParticipant?.login_code}
+                  motion={raceMotion}
                 />
               </div>
 
