@@ -882,7 +882,7 @@ export default function AdminPage() {
   }
 
   return (
-    <main lang="en" className="min-h-screen px-4 pb-12 pt-6 sm:px-8 sm:pt-8">
+    <main lang="en" className="motion-screen min-h-screen px-4 pb-12 pt-6 sm:px-8 sm:pt-8">
       <div className={`mx-auto space-y-6 ${isAuthenticated ? "max-w-6xl" : "max-w-md"}`}>
         <header className="flex items-center justify-between gap-2 border-b border-border pb-4">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">

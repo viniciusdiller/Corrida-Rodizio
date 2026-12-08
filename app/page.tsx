@@ -1452,7 +1452,7 @@ export default function Home() {
           }}
         />
       )}
-      <main>
+      <main className="motion-screen">
         <div className="mx-auto max-w-5xl">
           <AppToolbar
             onOpenAccountMenu={loginCode ? toggleAccountOverlay : undefined}

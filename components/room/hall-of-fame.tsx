@@ -213,7 +213,7 @@ export function HallOfFame({
   const phraseRightClass = "text-right";
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-gradient-to-b from-orange-50 via-background to-orange-100 text-foreground px-4 py-6 sm:p-6 flex flex-col items-center justify-center motion-safe:animate-in motion-safe:fade-in dark:from-black dark:via-zinc-950 dark:to-[#12061a]">
+    <main className="relative min-h-screen overflow-hidden bg-gradient-to-b from-orange-50 via-background to-orange-100 text-foreground px-4 py-6 sm:p-6 flex flex-col items-center justify-center motion-screen dark:from-black dark:via-zinc-950 dark:to-[#12061a]">
       <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-orange-300/30 blur-3xl dark:bg-purple-500/20" />
       <div className="pointer-events-none absolute -right-20 top-1/3 h-72 w-72 rounded-full bg-amber-300/25 blur-3xl dark:bg-violet-500/20" />
       <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-orange-200/35 blur-3xl dark:bg-purple-700/25" />
@@ -268,7 +268,7 @@ export function HallOfFame({
                 >
                   {topPhrase}
                 </p>
-                <div className="relative inline-block">
+                <div className="motion-panel relative inline-block">
                   <span className={rankBadgeClass}>#{topParticipant.position}</span>
                   <div className={`${tileClass} ${winnerTileClass} ${teamTileBorderClass}`}>
                     <div className="mt-0.5 flex h-10 w-full items-center justify-center">

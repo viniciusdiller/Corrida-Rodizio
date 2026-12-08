@@ -118,7 +118,7 @@ export function RoomQrPage({ roomCode, isSpectator }: RoomQrPageProps) {
   };
 
   return (
-    <main className="min-h-screen px-4 py-6 sm:px-6">
+    <main className="motion-screen min-h-screen px-4 py-6 sm:px-6">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button

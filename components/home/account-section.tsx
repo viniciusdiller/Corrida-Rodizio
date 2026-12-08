@@ -216,7 +216,7 @@ export function AccountSection({
           )}
 
           {isHistoryView && !isLoadingGroups && !groupsError && (
-            <div className="space-y-2 mt-4 animate-in fade-in slide-in-from-top-2 duration-300">
+            <div className="space-y-2 mt-4 motion-panel">
               {currentItems.length > 0 ? (
                 <>
                   {currentItems.map((group: any) => (

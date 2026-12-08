@@ -139,7 +139,11 @@ export function StatisticsDashboard({
           <Button type="button" variant="outline" onClick={() => setRefresh((value) => value + 1)}>Try again</Button>
         </div>
       )}
-      {result?.data && <StatisticsContents stats={result.data} />}
+      {result?.data && (
+        <div className="motion-panel space-y-5">
+          <StatisticsContents stats={result.data} />
+        </div>
+      )}
     </section>
   );
 }

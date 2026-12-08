@@ -52,7 +52,7 @@ export function JoinRaceForm({
         if (!cannotSubmit) onJoin();
       }}
       data-tour="home-join-form"
-      className="space-y-5 motion-safe:animate-in motion-safe:fade-in sm:space-y-6"
+      className="space-y-5 motion-panel sm:space-y-6"
     >
       <h2 className="text-xl font-bold tracking-tight">{t.home.join_title}</h2>
 

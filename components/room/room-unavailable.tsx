@@ -19,7 +19,7 @@ export function RoomUnavailable({
   const Icon = missing ? Flag : WifiOff;
 
   return (
-    <main className="grid min-h-screen place-items-center p-4">
+    <main className="motion-screen grid min-h-screen place-items-center p-4">
       <Card className="w-full max-w-sm text-center">
         <CardContent className="space-y-4">
           <div className="mx-auto grid size-12 place-items-center rounded-xl bg-primary/10 text-primary">

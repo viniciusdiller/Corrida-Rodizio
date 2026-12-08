@@ -12,7 +12,7 @@ export function StartActions({ onSetFlow }: StartActionsProps) {
   return (
     <div
       data-tour="home-start-actions"
-      className="grid gap-3 motion-safe:animate-in motion-safe:fade-in"
+      className="grid gap-3 motion-panel"
     >
       <div className="space-y-1.5">
         <Button

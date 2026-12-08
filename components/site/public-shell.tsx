@@ -62,7 +62,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main id="page-content" tabIndex={-1} className="mx-auto w-full max-w-3xl grow px-4 py-8 outline-none sm:px-6 sm:py-12">{children}</main>
+      <main id="page-content" tabIndex={-1} className="motion-screen mx-auto w-full max-w-3xl grow px-4 py-8 outline-none sm:px-6 sm:py-12">{children}</main>
 
       <SiteFooter />
     </div>

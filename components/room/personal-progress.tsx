@@ -227,7 +227,7 @@ export function PersonalProgress({
                 className="min-w-10 px-1 py-1 text-center"
                 role="status"
               >
-                <span className="block text-2xl font-bold leading-none text-primary tabular-nums sm:text-3xl">{participant.items_eaten}</span>
+                <span key={participant.items_eaten} className="motion-score block text-2xl font-bold leading-none text-primary tabular-nums sm:text-3xl">{participant.items_eaten}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">{getItemLabel(participant.items_eaten)}</span>
               </div>
               {!photoRequired && (

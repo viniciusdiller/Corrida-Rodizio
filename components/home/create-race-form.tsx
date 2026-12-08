@@ -64,7 +64,7 @@ export function CreateRaceForm({
         if (!cannotSubmit) onCreate();
       }}
       data-tour="home-create-form"
-      className="space-y-5 motion-safe:animate-in motion-safe:fade-in sm:space-y-6"
+      className="space-y-5 motion-panel sm:space-y-6"
     >
       <h2 className="text-xl font-bold tracking-tight">{t.home.create_title}</h2>
 

@@ -926,7 +926,7 @@ export default function RoomPage() {
         throw new Error("end_race_failed");
       }
 
-      confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+      confetti({ particleCount: 110, spread: 65, origin: { y: 0.6 }, disableForReducedMotion: true });
       await loadRoomData();
     } catch {
       toast.error(tx("end_race_error"));
@@ -1824,7 +1824,7 @@ export default function RoomPage() {
   }
 
   return (
-    <main className="min-h-screen px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pt-5">
+    <main className="motion-screen min-h-screen px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pt-5">
       <div className="mx-auto max-w-3xl space-y-4 sm:space-y-5">
         <AppToolbar
           onOpenAccountMenu={loggedUsername ? toggleAccountOverlay : undefined}
@@ -2099,37 +2099,39 @@ export default function RoomPage() {
           ))}
         </div>
 
-        {hasPhotoTimeline && raceView === "photos" ? (
-          <div className="rounded-2xl border border-muted/60 bg-background/70 p-4 shadow-sm">
-            <PhotoFeed
-              race={race}
-              currentParticipantId={currentParticipantId}
-            />
-          </div>
-        ) : raceView === "standings" ? (
-          <RaceStandings
-            participants={participants}
-            currentParticipantId={currentParticipantId}
-            getItemLabel={getItemLabel}
-          />
-        ) : (
-          <>
-            {participants.length >= 2 ? (
-              <RaceTrack
-                participants={participants}
-                isTeamMode={race.is_team_mode}
-                viewerLoginCode={loggedUsername}
+        <div key={raceView} className="motion-panel">
+          {hasPhotoTimeline && raceView === "photos" ? (
+            <div className="rounded-2xl border border-muted/60 bg-background/70 p-4 shadow-sm">
+              <PhotoFeed
+                race={race}
+                currentParticipantId={currentParticipantId}
               />
-            ) : null}
-
-            <RankingSection
-              race={race}
+            </div>
+          ) : raceView === "standings" ? (
+            <RaceStandings
               participants={participants}
               currentParticipantId={currentParticipantId}
               getItemLabel={getItemLabel}
             />
-          </>
-        )}
+          ) : (
+            <>
+              {participants.length >= 2 ? (
+                <RaceTrack
+                  participants={participants}
+                  isTeamMode={race.is_team_mode}
+                  viewerLoginCode={loggedUsername}
+                />
+              ) : null}
+
+              <RankingSection
+                race={race}
+                participants={participants}
+                currentParticipantId={currentParticipantId}
+                getItemLabel={getItemLabel}
+              />
+            </>
+          )}
+        </div>
       </div>
 
       {currentParticipant && (
