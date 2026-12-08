@@ -445,7 +445,7 @@ export function RaceTrack({
                     )}
 
                     {moving && participant.items_eaten > 10 && (
-                      <RaceSpeedTail score={participant.items_eaten} boosted={Boolean(burstKey)} leader={isLeader} />
+                      <RaceSpeedTail score={participant.items_eaten} boosted={Boolean(burstKey)} avatar={avatar} />
                     )}
 
                     {/* AVATAR COM animate-pop, MAS SEM O GLOW (BOLHA) */}

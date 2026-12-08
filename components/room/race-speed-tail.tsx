@@ -1,26 +1,68 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { getAvatarUrl } from "@/lib/utils/avatars";
 
 const WIDTH = 154;
 const HEIGHT = 54;
 const ANCHOR = WIDTH - 8;
+const SAMPLE_SIZE = 48;
+const DEFAULT_COLOR = [157, 176, 195] as const;
+
+function averageSpriteColor(image: HTMLImageElement) {
+  const ratio = Math.min(1, SAMPLE_SIZE / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+  const context = canvas.getContext("2d");
+  if (!context) return DEFAULT_COLOR;
+
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+  let red = 0;
+  let green = 0;
+  let blue = 0;
+  let weight = 0;
+  for (let index = 0; index < data.length; index += 4) {
+    const alpha = data[index + 3];
+    red += data[index] * alpha;
+    green += data[index + 1] * alpha;
+    blue += data[index + 2] * alpha;
+    weight += alpha;
+  }
+
+  return weight ? [red / weight, green / weight, blue / weight] as const : DEFAULT_COLOR;
+}
+
 function fade(value: number) {
   const ratio = Math.min(1, Math.max(0, value));
   return ratio * ratio * (3 - 2 * ratio);
 }
 
-export function RaceSpeedTail({ score, boosted, leader }: {
+export function RaceSpeedTail({ score, boosted, avatar }: {
   score: number;
   boosted: boolean;
-  leader: boolean;
+  avatar: string | null;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const settings = useRef({ score, boosted, leader });
+  const settings = useRef({ score, boosted });
+  const color = useRef<readonly [number, number, number]>(DEFAULT_COLOR);
 
   useEffect(() => {
-    settings.current = { score, boosted, leader };
-  }, [score, boosted, leader]);
+    settings.current = { score, boosted };
+  }, [score, boosted]);
+
+  useEffect(() => {
+    color.current = DEFAULT_COLOR;
+    if (!avatar) return;
+
+    const image = new Image();
+    image.onload = () => {
+      color.current = averageSpriteColor(image);
+    };
+    image.src = getAvatarUrl(avatar);
+    return () => { image.onload = null; };
+  }, [avatar]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -45,6 +87,7 @@ export function RaceSpeedTail({ score, boosted, leader }: {
 
       const length = 108 + Math.min(current.score - 11, 12) + boost * 21 + Math.sin(phase * 0.7) * 3;
       const peakAlpha = 113 + boost * 46;
+      const [red, green, blue] = color.current;
       data.fill(0);
 
       // Feather each cross-section directly so the softness is consistent across browsers.
@@ -56,9 +99,6 @@ export function RaceSpeedTail({ score, boosted, leader }: {
         const center = HEIGHT / 2 + bend * Math.sin(progress * Math.PI / 2);
         const radius = 3 + (12 + 3 * boost) * (1 - progress);
         const opacity = peakAlpha * fade(distance / 23) * fade((1 - progress) / 0.62);
-        const red = current.leader ? 249 - 45 * progress : 179 - 46 * progress;
-        const green = current.leader ? 165 - 80 * progress : 198 - 45 * progress;
-        const blue = current.leader ? 99 - 55 * progress : 218 - 38 * progress;
 
         for (let y = Math.max(0, Math.ceil(center - radius)); y < Math.min(HEIGHT, center + radius); y++) {
           const index = (y * WIDTH + x) * 4;
