@@ -178,75 +178,10 @@ body[data-tour-running="true"] *:not(.tour-allow-motion):not(.tour-allow-motion 
   100% { transform: scale(1); }
 }
 
-@keyframes race-road-drift {
-  to { transform: translateX(-60px); }
-}
-
-@keyframes race-stride {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-
-@keyframes race-score-rise {
-  0% { opacity: 0; transform: translate(-50%, 4px) scale(0.85); }
-  20% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  65% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-50%, -13px) scale(0.96); }
-}
-
-@keyframes race-speed-lines {
-  0% { opacity: 0.2; transform: translateX(4px) scaleX(0.75); }
-  32% { opacity: 0.85; }
-  100% { opacity: 0.15; transform: translateX(-8px) scaleX(1); }
-}
-
-.race-road-texture {
-  background-image: radial-gradient(rgb(255 255 255 / 13%) 1px, transparent 1px);
-  background-size: 15px 15px;
-}
-
-.race-finish-line {
-  background: conic-gradient(#fff 25%, #000 0 50%, #fff 0 75%, #000 0) 0 0 / 12px 12px;
-  opacity: 0.23;
-}
-
-.race-runner {
-  --runner-width: min(9rem, 55cqw);
-  width: var(--runner-width);
-  transform: translateX(calc((100cqw - var(--runner-width)) * var(--race-progress)));
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .motion-screen { animation: screen-enter 220ms var(--motion-ease-out); }
   .motion-panel { animation: panel-enter 240ms var(--motion-ease-out); }
   .motion-score { animation: score-tick 250ms var(--motion-ease-out); }
-
-  .race-track[data-motion="true"] .race-road-texture {
-    animation: race-road-drift 1.65s linear infinite;
-  }
-  .race-track[data-motion="true"] .race-runner {
-    transition: transform 620ms var(--motion-race-ease);
-  }
-  .race-track[data-motion="true"] .race-runner-avatar {
-    animation: race-stride 720ms ease-in-out infinite;
-    animation-delay: var(--race-stride-delay);
-  }
-  .race-score-gain {
-    animation: race-score-rise 760ms var(--motion-ease-out) both;
-  }
-  .race-speed-lines {
-    position: absolute;
-    inset-inline-end: 72%;
-    top: 28%;
-    width: 2.75rem;
-    height: 1.15rem;
-    background:
-      linear-gradient(90deg, transparent, #fde68a) right 1px top 2px / 64% 1px no-repeat,
-      linear-gradient(90deg, transparent, #fbbf24) right center / 100% 2px no-repeat,
-      linear-gradient(90deg, transparent, #fde68a) right 4px bottom 2px / 78% 1px no-repeat;
-    transform-origin: right center;
-    animation: race-speed-lines 650ms linear infinite;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
