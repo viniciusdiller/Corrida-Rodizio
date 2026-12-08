@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Participant } from "@/types/database";
 import { Card } from "@/components/ui/card";
 import { getAvatarUrl, isGifAvatar, isImageAvatar } from "@/lib/utils/avatars";
@@ -95,7 +95,7 @@ function AvatarImage({
     <img
       src={avatarSrc}
       alt=""
-      className="block h-12 w-auto max-w-12 object-contain md:h-14 md:max-w-14"
+      className="block h-12 md:h-14 w-auto max-w-none object-contain"
     />
   );
 }
@@ -153,6 +153,8 @@ export function RaceTrack({
 
   const trackSpeed = 1.9 / (1 + Math.min(currentMax, 10) / 10);
   const roadRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [runnerGutter, setRunnerGutter] = useState(0);
   const speedRef = useRef(0);
   const targetSpeedRef = useRef(0);
 
@@ -205,14 +207,27 @@ export function RaceTrack({
     };
   }, [enableAnimations]);
 
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const runners = [...track.querySelectorAll<HTMLDivElement>(".race-runner")];
+    const measure = () => {
+      // Allow room for the trophy even before a runner takes the lead.
+      setRunnerGutter(Math.max(0, ...runners.map((runner) =>
+        runner.offsetWidth + (runner.dataset.leader === "true" ? 0 : 16),
+      )));
+    };
+
+    const observer = new ResizeObserver(measure);
+    runners.forEach((runner) => observer.observe(runner));
+    measure();
+    return () => observer.disconnect();
+  }, [participants]);
+
   return (
     <div className="space-y-3 w-full overflow-hidden">
       <style jsx global>{`
-        .race-runner {
-          --runner-width: min(8.5rem, 48cqw);
-          width: var(--runner-width);
-        }
-
         @keyframes run-bounce {
           0%,
           100% {
@@ -358,6 +373,7 @@ export function RaceTrack({
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-[repeating-linear-gradient(45deg,#ef4444,#ef4444_8px,#fff_8px,#fff_16px)] opacity-30" />
 
         <div
+          ref={trackRef}
           className="py-6 pl-2 pr-12 space-y-1 relative min-h-[160px] bg-[#222]"
         >
           <div
@@ -398,31 +414,36 @@ export function RaceTrack({
                 className="@container relative flex h-16 items-center md:h-20"
               >
                 <div
-                  className={`race-runner absolute flex items-center justify-end gap-1 ${
+                  data-leader={isLeader}
+                  className={`race-runner absolute flex w-max items-center gap-1 ${
                     enableAnimations
                       ? "transition-[left] duration-700 ease-[var(--motion-race-ease)]"
                       : ""
                   }`}
                   style={{
-                    left: `calc(${progress * 100}% + var(--runner-width) * ${1 - progress})`,
+                    left: `calc(${progress * 100}% + min(${runnerGutter}px, 100cqw) * ${1 - progress})`,
                     transform: "translateX(-100%)",
                     zIndex: isLeader ? 20 : 10,
                   }}
                 >
-                  <div className="flex min-w-0 flex-col p-1 text-right text-white">
+                  <div className="flex flex-col p-1 text-right text-white">
                     <span
-                      className="font-black uppercase leading-tight"
+                      className="font-black uppercase leading-tight max-w-[100px] md:max-w-[140px] whitespace-normal break-words"
                       style={{ fontSize: `${nameFontSize}px` }}
                     >
-                      <span className="flex min-w-0 items-center justify-end gap-1">
+                      <span className="inline-flex items-center justify-end gap-1">
                         {isLeader && (
-                          <Trophy aria-hidden="true" className="size-3 shrink-0 fill-yellow-500 text-yellow-500" />
+                          <Trophy aria-hidden="true" className="h-3 w-3 text-yellow-500 fill-yellow-500" />
                         )}
                         {participant.is_vip && (
                           <Gem aria-hidden="true" className="size-3 shrink-0 text-sky-300" />
                         )}
                         <span
-                          className={`min-w-0 truncate ${isTeamMode && participant.team ? TEAM_COLORS[participant.team] ?? "" : ""}`}
+                          className={
+                            isTeamMode && participant.team
+                              ? (TEAM_COLORS[participant.team] ?? "")
+                              : ""
+                          }
                         >
                           {namePart}
                         </span>
@@ -438,7 +459,7 @@ export function RaceTrack({
                   </div>
 
                   <div
-                    className={`relative flex size-12 shrink-0 items-center justify-end md:size-14 ${
+                    className={`relative shrink-0 w-fit h-12 md:h-14 flex items-center justify-start ${
                       enableAnimations ? "animate-avatar" : ""
                     }`}
                     style={{
