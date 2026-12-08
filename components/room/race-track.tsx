@@ -28,6 +28,7 @@ interface RaceTrackProps {
   isTeamMode: boolean;
   motion: RaceMotion;
   presentation?: boolean;
+  visibleRunnerIds?: string[];
 }
 
 export function RaceTrack({
@@ -35,6 +36,7 @@ export function RaceTrack({
   isTeamMode,
   motion,
   presentation = false,
+  visibleRunnerIds,
 }: RaceTrackProps) {
   const { enabled: enableAnimations, moving, reducedMotion: prefersReducedMotion } = motion;
   const { t } = useLanguage();
@@ -52,10 +54,15 @@ export function RaceTrack({
   const trackStart = scores.length ? Math.min(...scores) / 3 : 0;
   const trackScoreSpan = Math.max(12, currentMax + 2 - trackStart);
 
+  const compact = presentation && participants.length > 3;
   const sortedByEntry = [...participants].sort(
     (a, b) =>
       new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
   );
+  const visibleRunners = visibleRunnerIds
+    ? visibleRunnerIds.flatMap((id) => sortedByEntry.find((runner) => runner.id === id) ?? [])
+    : sortedByEntry;
+
 
   useEffect(() => {
     const nextScores: Record<string, number> = {};
@@ -64,7 +71,8 @@ export function RaceTrack({
     for (const player of participants) {
       const previous = prevScoresRef.current[player.id];
       nextScores[player.id] = player.items_eaten;
-      if (!enableAnimations || previous === undefined || player.items_eaten <= previous) continue;
+      if (!enableAnimations || previous === undefined || player.items_eaten <= previous
+        || (visibleRunnerIds && !visibleRunnerIds.includes(player.id))) continue;
       gains[player.id] = {
         id: ++burstId.current,
         diff: player.items_eaten - previous,
@@ -73,8 +81,15 @@ export function RaceTrack({
     }
 
     prevScoresRef.current = nextScores;
-    if (Object.keys(gains).length) setEffectTrigger((previous) => ({ ...previous, ...gains }));
-  }, [participants, enableAnimations]);
+    if (visibleRunnerIds || Object.keys(gains).length) {
+      setEffectTrigger((previous) => {
+        const retained = visibleRunnerIds
+          ? Object.fromEntries(Object.entries(previous).filter(([id]) => visibleRunnerIds.includes(id)))
+          : previous;
+        return { ...retained, ...gains };
+      });
+    }
+  }, [participants, enableAnimations, visibleRunnerIds]);
 
   const targetSpeed = moving ? 45 + 110 * (1 - Math.exp(-currentMax * 0.095)) : 0;
   const roadRef = useRef<HTMLDivElement | null>(null);
@@ -115,7 +130,7 @@ export function RaceTrack({
 
   useLayoutEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    if (!track || compact) return;
 
     const runners = [...track.querySelectorAll<HTMLDivElement>(".race-runner")];
     const measure = () => {
@@ -129,11 +144,30 @@ export function RaceTrack({
     runners.forEach((runner) => observer.observe(runner));
     measure();
     return () => observer.disconnect();
-  }, [participants]);
+  }, [participants, compact]);
 
   return (
-    <div className="space-y-3 w-full overflow-hidden" data-race-moving={moving}>
+    <div className={`space-y-3 w-full overflow-hidden ${compact ? "race-track-compact" : ""}`} data-race-moving={moving}>
       <style jsx global>{`
+        .race-track-compact {
+          --race-tv-lane-height: clamp(2.5rem, (100dvh - 22rem) / 9, 4.5rem);
+        }
+        .race-track-compact .race-track-lane {
+          height: var(--race-tv-lane-height);
+        }
+        .race-track-compact .race-runner-name {
+          max-width: min(18cqw, 8rem);
+          font-size: clamp(0.7rem, 1.4vw, 1.15rem);
+        }
+        .race-track-compact .race-track-avatar,
+        .race-track-compact .race-track-avatar :is(img, canvas:not(.race-speed-trail), .race-avatar-placeholder) {
+          height: min(3.25rem, var(--race-tv-lane-height) - 0.4rem);
+          max-width: min(16cqw, 5.25rem);
+        }
+        .race-track-compact .race-avatar-placeholder {
+          min-width: 0;
+          aspect-ratio: 1;
+        }
         @keyframes run-bounce {
           0%,
           100% {
@@ -257,7 +291,7 @@ export function RaceTrack({
             }}
           />
 
-          {sortedByEntry.map((participant, index) => {
+          {visibleRunners.map((participant, index) => {
             const progress = (Math.max(0, participant.items_eaten) - trackStart) / trackScoreSpan;
             const isLeader =
               participant.items_eaten === currentMax && currentMax > 0;
@@ -272,7 +306,7 @@ export function RaceTrack({
             return (
               <div
                 key={participant.id}
-                className={`@container relative flex h-16 items-center md:h-20 ${presentation ? "lg:h-28" : ""} ${burstKey && enableAnimations ? "race-lane-score" : ""}`}
+                className={`race-track-lane @container relative flex h-16 items-center md:h-20 ${presentation ? "lg:h-28" : ""} ${burstKey && enableAnimations ? "race-lane-score" : ""}`}
               >
                 <div
                   data-leader={isLeader}
@@ -282,15 +316,17 @@ export function RaceTrack({
                       : ""
                   }`}
                   style={{
-                    left: `calc(${progress * 100}% + min(${runnerGutter}px, 100cqw) * ${1 - progress})`,
+                    left: compact
+                      ? `calc(${progress * 100}% + min(40cqw, 15rem) * ${1 - progress})`
+                      : `calc(${progress * 100}% + min(${runnerGutter}px, 100cqw) * ${1 - progress})`,
                     transform: "translateX(-100%)",
                     zIndex: isLeader ? 20 : 10,
                   }}
                 >
                   <div className="relative z-10 flex flex-col p-1 text-right text-white">
                     <span
-                      className={`font-black uppercase leading-tight max-w-[100px] md:max-w-[140px] whitespace-normal break-words ${presentation ? "lg:max-w-[240px]" : ""}`}
-                      style={{ fontSize: presentation ? `clamp(${nameFontSize}px, 1.65vw, ${nameFontSize + 12}px)` : `${nameFontSize}px` }}
+                      className={`race-runner-name font-black uppercase leading-tight max-w-[100px] md:max-w-[140px] whitespace-normal break-words ${presentation ? "lg:max-w-[240px]" : ""}`}
+                      style={compact ? undefined : { fontSize: presentation ? `clamp(${nameFontSize}px, 1.65vw, ${nameFontSize + 12}px)` : `${nameFontSize}px` }}
                     >
                       <span className={`inline-flex items-center justify-end gap-1 ${presentation ? "max-w-full" : ""}`}>
                         {isLeader && (
@@ -316,7 +352,7 @@ export function RaceTrack({
                   </div>
 
                   <div
-                    className={`relative isolate shrink-0 w-fit h-12 md:h-14 flex items-center justify-start ${presentation ? "lg:h-[5.5rem] lg:[&_img]:h-[5.5rem] lg:[&_canvas:not(.race-speed-trail)]:h-[5.5rem]" : ""} ${
+                    className={`race-track-avatar relative isolate shrink-0 w-fit h-12 md:h-14 flex items-center justify-start ${presentation ? "lg:h-[5.5rem] lg:[&_img]:h-[5.5rem] lg:[&_canvas:not(.race-speed-trail)]:h-[5.5rem]" : ""} ${
                       moving ? "animate-avatar" : ""
                     }`}
                     style={{
@@ -368,7 +404,7 @@ export function RaceTrack({
                           boostStartedAt={burstData?.startedAt ?? null}
                         />
                       ) : (
-                        <span className="inline-flex h-12 min-w-12 items-center justify-center rounded-full bg-white/10 px-2 text-lg md:h-14 md:min-w-14" />
+                        <span className="race-avatar-placeholder inline-flex h-12 min-w-12 items-center justify-center rounded-full bg-white/10 px-2 text-lg md:h-14 md:min-w-14" />
                       )}
                     </div>
                   </div>

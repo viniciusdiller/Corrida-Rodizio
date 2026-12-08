@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Maximize, Minimize, Trophy } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Copy, Maximize, Minimize, Pause, Play, Trophy } from "lucide-react";
 import { FoodIcon } from "@/components/food-icon";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/language-context";
@@ -11,11 +11,16 @@ import type { RaceMotion } from "@/lib/hooks/use-race-motion";
 import { raceExtras } from "@/lib/i18n/race-extras";
 import { getFoodTypeLabel, getFoodTypeUnit } from "@/lib/utils/food-type";
 import { buildRoomInvitePath, buildRoomInviteUrl } from "@/lib/utils/room-invite";
+import { compareParticipantRank } from "@/lib/utils/participant-rank";
 import type { Participant, Race } from "@/types/database";
 import { RaceLeadNotice } from "./race-lead-notice";
 import { RaceStandings } from "./race-standings";
 import { RaceTrack } from "./race-track";
 import { createRoomInviteQr } from "./room-qr-page";
+
+const PINNED_RUNNERS = 3;
+const RUNNERS_PER_GROUP = 6;
+const ROTATION_INTERVAL_MS = 10000;
 
 export function RaceTv({ race, participants, motion, returnAsSpectator }: {
   race: Race;
@@ -28,6 +33,36 @@ export function RaceTv({ race, participants, motion, returnAsSpectator }: {
   const screen = useRef<HTMLElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
+  const [group, setGroup] = useState(0);
+  const [rotationPaused, setRotationPaused] = useState<boolean | null>(null);
+  const paused = rotationPaused ?? motion.reducedMotion;
+  const groupCount = Math.max(1, Math.ceil((participants.length - PINNED_RUNNERS) / RUNNERS_PER_GROUP));
+  const paged = race.is_active && groupCount > 1;
+  const activeGroup = group % groupCount;
+
+  const visibleRunnerIds = useMemo(() => {
+    if (!paged) return undefined;
+    const leaders = [...participants].sort(compareParticipantRank).slice(0, PINNED_RUNNERS);
+    const leaderIds = new Set(leaders.map((runner) => runner.id));
+    const remaining = participants
+      .filter((runner) => !leaderIds.has(runner.id))
+      .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
+    const start = activeGroup * RUNNERS_PER_GROUP;
+    return [
+      ...leaderIds,
+      ...remaining.slice(start, start + RUNNERS_PER_GROUP).map((runner) => runner.id),
+    ];
+  }, [activeGroup, paged, participants]);
+
+  useEffect(() => {
+    if (!paged || paused) return;
+    const timer = window.setTimeout(
+      () => setGroup((current) => (current + 1) % groupCount),
+      ROTATION_INTERVAL_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [activeGroup, groupCount, paged, paused]);
+
   const [invite, setInvite] = useState<{ url: string; qr: string | null } | null>(null);
   const roomPath = buildRoomInvitePath(race.room_code, language);
   const roomHref = returnAsSpectator ? `${roomPath}&spectator=1` : roomPath;
@@ -137,8 +172,35 @@ export function RaceTv({ race, participants, motion, returnAsSpectator }: {
 
         <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,21%)] lg:gap-6">
           <section aria-label={race.is_active ? copy.live : copy.finished} className="order-2 min-w-0 space-y-4 lg:order-1 lg:space-y-6">
+            {paged && (
+              <div role="group" aria-label={copy.runnerGroups} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2">
+                <p className="text-sm font-bold tabular-nums" aria-live={paused ? "polite" : "off"}>
+                  {copy.group.replace("{page}", String(activeGroup + 1)).replace("{total}", String(groupCount))}
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  <Button size="icon" variant="ghost" type="button" aria-label={copy.previousGroup}
+                    title={copy.previousGroup} onClick={() => setGroup((current) => (current + groupCount - 1) % groupCount)}>
+                    <ChevronLeft aria-hidden="true" />
+                  </Button>
+                  <Button size="sm" variant="outline" type="button" onClick={() => setRotationPaused(!paused)}>
+                    {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+                    {paused ? copy.resumeRotation : copy.pauseRotation}
+                  </Button>
+                  <Button size="icon" variant="ghost" type="button" aria-label={copy.nextGroup}
+                    title={copy.nextGroup} onClick={() => setGroup((current) => (current + 1) % groupCount)}>
+                    <ChevronRight aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
+            )}
             {race.is_active ? participants.length ? (
-              <RaceTrack participants={participants} isTeamMode={race.is_team_mode} motion={motion} presentation />
+              <RaceTrack
+                participants={participants}
+                isTeamMode={race.is_team_mode}
+                motion={motion}
+                presentation
+                visibleRunnerIds={visibleRunnerIds}
+              />
             ) : (
               <div className="grid min-h-52 place-items-center rounded-2xl border border-dashed border-border font-semibold text-muted-foreground">
                 <p>{copy.waiting}</p>
@@ -150,7 +212,7 @@ export function RaceTv({ race, participants, motion, returnAsSpectator }: {
             )}
             <RaceStandings participants={participants} currentParticipantId={null} getItemLabel={itemLabel} />
           </section>
-          <aside className="order-1 grid grid-cols-2 items-center gap-x-3 rounded-2xl border border-border bg-card p-3 text-center shadow-surface lg:sticky lg:top-6 lg:order-2 lg:block lg:p-4 xl:p-5">
+          <aside className={`order-1 grid grid-cols-2 items-center gap-x-3 rounded-2xl border border-border bg-card p-3 text-center shadow-surface lg:sticky lg:top-6 lg:order-2 lg:block lg:p-4 xl:p-5 ${paged ? "sticky top-2 z-20" : ""}`}>
             <div>
               <p className="text-sm font-semibold text-muted-foreground">{t.common.room}</p>
               <p className="font-mono text-3xl font-black tracking-[0.12em] sm:text-4xl">{race.room_code}</p>

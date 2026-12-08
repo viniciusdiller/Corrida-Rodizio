@@ -1,5 +1,7 @@
 export const raceExtras = {
   pt: {
+    group: "Grupo {page} de {total}", previousGroup: "Grupo anterior", nextGroup: "Próximo grupo",
+    pauseRotation: "Pausar rotação", resumeRotation: "Retomar rotação", runnerGroups: "Grupos de corredores",
     tv: "Modo TV", fullscreen: "Tela cheia", exitFullscreen: "Sair da tela cheia",
     back: "Voltar à sala", copyTv: "Copiar link da TV", scan: "Escaneie para entrar", waiting: "Aguardando jogadores",
     live: "Corrida ao vivo", finished: "Corrida encerrada", results: "Ver resultado",
@@ -8,6 +10,8 @@ export const raceExtras = {
     shareError: "Não foi possível gerar o resumo. Tente novamente.",
   },
   en: {
+    group: "Group {page} of {total}", previousGroup: "Previous group", nextGroup: "Next group",
+    pauseRotation: "Pause rotation", resumeRotation: "Resume rotation", runnerGroups: "Runner groups",
     tv: "TV mode", fullscreen: "Full screen", exitFullscreen: "Exit full screen",
     back: "Back to room", copyTv: "Copy TV link", scan: "Scan to join", waiting: "Waiting for players",
     live: "Live race", finished: "Race finished", results: "View results",
@@ -16,6 +20,8 @@ export const raceExtras = {
     shareError: "Could not generate the recap. Try again.",
   },
   es: {
+    group: "Grupo {page} de {total}", previousGroup: "Grupo anterior", nextGroup: "Grupo siguiente",
+    pauseRotation: "Pausar rotación", resumeRotation: "Reanudar rotación", runnerGroups: "Grupos de corredores",
     tv: "Modo TV", fullscreen: "Pantalla completa", exitFullscreen: "Salir de pantalla completa",
     back: "Volver a la sala", copyTv: "Copiar enlace de TV", scan: "Escanea para entrar", waiting: "Esperando jugadores",
     live: "Carrera en directo", finished: "Carrera finalizada", results: "Ver resultados",
@@ -24,6 +30,8 @@ export const raceExtras = {
     shareError: "No se pudo generar el resumen. Inténtalo de nuevo.",
   },
   fr: {
+    group: "Groupe {page} sur {total}", previousGroup: "Groupe précédent", nextGroup: "Groupe suivant",
+    pauseRotation: "Mettre en pause", resumeRotation: "Reprendre la rotation", runnerGroups: "Groupes de coureurs",
     tv: "Mode TV", fullscreen: "Plein écran", exitFullscreen: "Quitter le plein écran",
     back: "Retour à la salle", copyTv: "Copier le lien TV", scan: "Scannez pour rejoindre", waiting: "En attente de joueurs",
     live: "Course en direct", finished: "Course terminée", results: "Voir les résultats",
