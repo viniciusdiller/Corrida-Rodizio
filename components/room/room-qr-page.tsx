@@ -61,6 +61,14 @@ const copy = {
   },
 } as const;
 
+export function createRoomInviteQr(inviteUrl: string, width = 720): Promise<string> {
+  return QRCode.toDataURL(inviteUrl, {
+    width,
+    margin: 4,
+    color: { dark: "#2b1206", light: "#fff7ed" },
+  });
+}
+
 export function RoomQrPage({ roomCode, isSpectator }: RoomQrPageProps) {
   const router = useRouter();
   const { language } = useLanguage();
@@ -84,14 +92,7 @@ export function RoomQrPage({ roomCode, isSpectator }: RoomQrPageProps) {
     if (!inviteUrl) return;
 
     let cancelled = false;
-    void QRCode.toDataURL(inviteUrl, {
-      width: 720,
-      margin: 4,
-      color: {
-        dark: "#2b1206",
-        light: "#fff7ed",
-      },
-    }).then((dataUrl: string) => {
+    void createRoomInviteQr(inviteUrl).then((dataUrl: string) => {
       if (!cancelled) {
         setQrDataUrl(dataUrl);
       }

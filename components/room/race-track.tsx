@@ -27,12 +27,14 @@ interface RaceTrackProps {
   participants: Participant[];
   isTeamMode: boolean;
   motion: RaceMotion;
+  presentation?: boolean;
 }
 
 export function RaceTrack({
   participants,
   isTeamMode,
   motion,
+  presentation = false,
 }: RaceTrackProps) {
   const { enabled: enableAnimations, moving, reducedMotion: prefersReducedMotion } = motion;
   const { t } = useLanguage();
@@ -270,7 +272,7 @@ export function RaceTrack({
             return (
               <div
                 key={participant.id}
-                className={`@container relative flex h-16 items-center md:h-20 ${burstKey && enableAnimations ? "race-lane-score" : ""}`}
+                className={`@container relative flex h-16 items-center md:h-20 ${presentation ? "lg:h-28" : ""} ${burstKey && enableAnimations ? "race-lane-score" : ""}`}
               >
                 <div
                   data-leader={isLeader}
@@ -287,10 +289,10 @@ export function RaceTrack({
                 >
                   <div className="relative z-10 flex flex-col p-1 text-right text-white">
                     <span
-                      className="font-black uppercase leading-tight max-w-[100px] md:max-w-[140px] whitespace-normal break-words"
-                      style={{ fontSize: `${nameFontSize}px` }}
+                      className={`font-black uppercase leading-tight max-w-[100px] md:max-w-[140px] whitespace-normal break-words ${presentation ? "lg:max-w-[240px]" : ""}`}
+                      style={{ fontSize: presentation ? `clamp(${nameFontSize}px, 1.65vw, ${nameFontSize + 12}px)` : `${nameFontSize}px` }}
                     >
-                      <span className="inline-flex items-center justify-end gap-1">
+                      <span className={`inline-flex items-center justify-end gap-1 ${presentation ? "max-w-full" : ""}`}>
                         {isLeader && (
                           <Trophy aria-hidden="true" className="h-3 w-3 text-yellow-500 fill-yellow-500" />
                         )}
@@ -298,18 +300,14 @@ export function RaceTrack({
                           <Gem aria-hidden="true" className="size-3 shrink-0 text-sky-300" />
                         )}
                         <span
-                          className={
-                            isTeamMode && participant.team
-                              ? (TEAM_COLORS[participant.team] ?? "")
-                              : ""
-                          }
+                          className={`${presentation ? "min-w-0 [overflow-wrap:anywhere]" : ""} ${isTeamMode && participant.team ? TEAM_COLORS[participant.team] ?? "" : ""}`}
                         >
                           {namePart}
                         </span>
                       </span>
                     </span>
                     <span
-                      className={`text-[12px] font-black italic leading-tight ${
+                      className={`text-[12px] font-black italic leading-tight ${presentation ? "lg:text-lg" : ""} ${
                         isTeamMode ? "" : "text-primary"
                       }`}
                     >
@@ -318,7 +316,7 @@ export function RaceTrack({
                   </div>
 
                   <div
-                    className={`relative isolate shrink-0 w-fit h-12 md:h-14 flex items-center justify-start ${
+                    className={`relative isolate shrink-0 w-fit h-12 md:h-14 flex items-center justify-start ${presentation ? "lg:h-[5.5rem] lg:[&_img]:h-[5.5rem] lg:[&_canvas:not(.race-speed-trail)]:h-[5.5rem]" : ""} ${
                       moving ? "animate-avatar" : ""
                     }`}
                     style={{

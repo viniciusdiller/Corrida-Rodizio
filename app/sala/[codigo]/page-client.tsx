@@ -31,6 +31,7 @@ import { PersonalProgress } from "@/components/room/personal-progress";
 import { RankingSection } from "@/components/room/ranking-section";
 import { HallOfFame } from "@/components/room/hall-of-fame";
 import { RaceTrack } from "@/components/room/race-track";
+import { RaceTv } from "@/components/room/race-tv";
 import { RaceStandings } from "@/components/room/race-standings";
 import { RaceLeadNotice } from "@/components/room/race-lead-notice";
 import { useRaceMotion } from "@/lib/hooks/use-race-motion";
@@ -65,6 +66,7 @@ import {
 } from "@/lib/utils/username-validation";
 import {
   buildRoomInviteUrl,
+  buildRoomInvitePath,
   buildRoomQrPagePath,
   normalizeInviteLanguage,
 } from "@/lib/utils/room-invite";
@@ -271,7 +273,9 @@ export default function RoomPage() {
   const searchParams = useSearchParams();
   const roomCodeRaw = params.codigo as string;
   const roomCode = roomCodeRaw.toUpperCase();
-  const isSpectator = searchParams.get("spectator") === "1";
+  const isTv = searchParams.get("tv") === "1";
+  const returnAsSpectator = searchParams.get("spectator") === "1";
+  const isSpectator = isTv || returnAsSpectator;
 
   const [race, setRace] = useState<Race | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -1762,10 +1766,10 @@ export default function RoomPage() {
   };
 
   useEffect(() => {
-    if (race?.room_code === roomCode && race.is_active && (isSpectator || currentParticipantId)) {
+    if (!isTv && race?.room_code === roomCode && race.is_active && (isSpectator || currentParticipantId)) {
       rememberRoom(loggedUsername, { code: roomCode, spectator: isSpectator });
     }
-  }, [race?.room_code, race?.is_active, roomCode, currentParticipantId, isSpectator, loggedUsername]);
+  }, [race?.room_code, race?.is_active, roomCode, currentParticipantId, isSpectator, isTv, loggedUsername]);
 
   const raceMotion = useRaceMotion({
     raceId: race?.is_active && race.room_code === roomCode ? race.id : null,
@@ -1790,6 +1794,8 @@ export default function RoomPage() {
     (acc, p) => acc + p.items_eaten,
     0,
   );
+
+  if (isTv) return <RaceTv race={race} participants={participants} motion={raceMotion} returnAsSpectator={returnAsSpectator} />;
 
   if (!race.is_active) {
     return (
@@ -1873,6 +1879,7 @@ export default function RoomPage() {
           copied={copied}
           onCopyCode={handleCopyCode}
           onOpenQrCode={handleOpenQrPage}
+          tvHref={`${buildRoomInvitePath(roomCode, language)}&tv=1${isSpectator ? "&spectator=1" : ""}`}
         />
         {participants.length === 1 && (
           <section aria-labelledby="room-invite-heading" className="space-y-3 rounded-2xl border border-primary/25 bg-card p-4 shadow-surface sm:p-5">

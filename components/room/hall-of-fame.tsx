@@ -6,7 +6,7 @@ import { Race, Participant } from "@/types/database";
 import { getAvatarUrl, isGifAvatar, isImageAvatar } from "@/lib/utils/avatars";
 import { useLanguage } from "@/contexts/language-context";
 import { compareParticipantRank } from "@/lib/utils/participant-rank";
-import { ShareStoryButton } from "./share-story-button";
+import { RaceRecap } from "./race-recap";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Card } from "@/components/ui/card";
@@ -434,7 +434,7 @@ export function HallOfFame({
               )}
             </div>
           )}
-          <ShareStoryButton
+          <RaceRecap
             race={race}
             participants={participants}
             maxScore={maxScore}

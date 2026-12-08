@@ -1,6 +1,8 @@
 "use client";
 
-import { Check, Copy, QrCode, Users, Utensils } from "lucide-react";
+import { Check, Copy, Monitor, QrCode, Users, Utensils } from "lucide-react";
+import Link from "next/link";
+import { raceExtras } from "@/lib/i18n/race-extras";
 import { FoodIcon } from "@/components/food-icon";
 import { Button } from "@/components/ui/button";
 import { Race } from "@/types/database";
@@ -15,6 +17,7 @@ interface RoomInfoProps {
   copied: boolean;
   onCopyCode: () => void;
   onOpenQrCode?: () => void;
+  tvHref?: string;
 }
 
 export function RoomInfo({
@@ -25,6 +28,7 @@ export function RoomInfo({
   copied,
   onCopyCode,
   onOpenQrCode,
+  tvHref,
 }: RoomInfoProps) {
   const { t, language } = useLanguage();
   const foodTypeLabel = getFoodTypeLabel(race.food_type, language);
@@ -102,6 +106,11 @@ export function RoomInfo({
           <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
           {t.common.live}
         </span>
+        {tvHref && (
+          <Button asChild size="sm" variant="outline" className="ml-auto min-h-9">
+            <Link href={tvHref}><Monitor aria-hidden="true" /> {raceExtras[language].tv}</Link>
+          </Button>
+        )}
       </div>
     </div>
   );

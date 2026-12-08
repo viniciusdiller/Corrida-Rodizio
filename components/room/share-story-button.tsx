@@ -2,11 +2,15 @@
 
 import { useState, useRef, useEffect } from "react";
 import { toBlob } from "html-to-image";
-import { Instagram, Loader2 } from "lucide-react";
+import { Share2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Race, Participant } from "@/types/database";
 import { getAvatarUrl, isImageAvatar } from "@/lib/utils/avatars";
 import { useLanguage } from "@/contexts/language-context";
+import { raceExtras } from "@/lib/i18n/race-extras";
+import { getFoodTypeLabel } from "@/lib/utils/food-type";
+import { compareParticipantRank } from "@/lib/utils/participant-rank";
+import { toast } from "sonner";
 
 const TEAM_OPTIONS = [
   { id: "AZUL", shortLabel: "Azul", pillClass: "bg-blue-500/20 text-blue-300" },
@@ -32,7 +36,8 @@ interface ShareStoryButtonProps {
   participants: Participant[];
   maxScore: number;
   getItemLabel: (count: number) => string;
-  className?: string;
+  metrics: { label: string; value: string }[];
+  preparing: boolean;
 }
 
 export function ShareStoryButton({
@@ -40,14 +45,14 @@ export function ShareStoryButton({
   participants,
   maxScore,
   getItemLabel,
-  className,
+  metrics,
+  preparing,
 }: ShareStoryButtonProps) {
   const [loading, setLoading] = useState(false);
   const [logoBase64, setLogoBase64] = useState("/logo-big-light.png");
   const storyRef = useRef<HTMLDivElement>(null);
-  const { t } = useLanguage();
-
-  const MOTIVATIONAL_PHRASES = t.hall_of_fame.phrases;
+  const { t, language } = useLanguage();
+  const copy = raceExtras[language];
 
   useEffect(() => {
     const loadLogo = async () => {
@@ -68,7 +73,8 @@ export function ShareStoryButton({
     loadLogo();
   }, []);
 
-  const displayParticipants = participants.slice(0, 8);
+  const displayParticipants = [...participants].sort(compareParticipantRank);
+  const isTied = participants.filter((participant) => participant.items_eaten === maxScore).length > 1;
 
   const normalizeBrokenImages = (root: HTMLElement) => {
     const images = Array.from(root.querySelectorAll("img"));
@@ -147,12 +153,13 @@ export function ShareStoryButton({
 
       await waitForStoryImages(storyRef.current);
 
+      const captureHeight = storyRef.current.scrollHeight;
       const blob = await toBlob(storyRef.current, {
         cacheBust: true,
-        pixelRatio: 3,
+        pixelRatio: Math.min(3, 4096 / captureHeight),
         backgroundColor: "#09090b",
         width: 450,
-        height: 800,
+        height: captureHeight,
         // Força o carregamento de imagens externas/locais se necessário
         style: {
           visibility: "visible",
@@ -162,23 +169,24 @@ export function ShareStoryButton({
 
       if (!blob) throw new Error("Falha ao gerar imagem");
 
-      const file = new File([blob], "hall-of-fame.png", { type: "image/png" });
+      const file = new File([blob], "rodizio-race-recap.png", { type: "image/png" });
 
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: "Hall of Fame - Rodízio Race",
-        });
-      } else {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "hall-of-fame.png";
-        link.click();
-        URL.revokeObjectURL(url);
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: `${copy.recap} · Rodízio Race` });
+          return;
+        } catch (error) {
+          if (error instanceof DOMException && error.name === "AbortError") return;
+        }
       }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.name;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {
-      console.error("Erro ao compartilhar:", err);
+      if (!(err instanceof DOMException && err.name === "AbortError")) toast.error(copy.shareError);
     } finally {
       setLoading(false);
     }
@@ -188,22 +196,22 @@ export function ShareStoryButton({
     <>
       <Button
         onClick={handleShare}
-        disabled={loading}
-        className={`w-full gap-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white border-0 ${className}`}
+        disabled={loading || preparing}
+        className={`w-full gap-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white border-0`}
       >
-        {loading ? (
+        {loading || preparing ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
-          <Instagram className="h-4 w-4" />
+          <Share2 className="h-4 w-4" />
         )}
-        {loading ? "Gerando Story..." : t.hall_of_fame.share}
+        {loading || preparing ? copy.generating : copy.share}
       </Button>
 
       {/* ELEMENTO ESCONDIDO (Template do Story) */}
-      <div className="fixed top-0 left-[-9999px] opacity-0 pointer-events-none">
+      <div aria-hidden="true" className="fixed top-0 left-[-9999px] opacity-0 pointer-events-none">
         <div
           ref={storyRef}
-          className="w-[450px] min-h-[800px] bg-zinc-950 text-white p-6 flex flex-col items-center justify-between relative overflow-hidden font-sans"
+          className="w-[450px] bg-zinc-950 text-white px-6 pb-5 pt-4 flex flex-col items-center justify-between relative overflow-hidden font-sans"
         >
           {/* Fundo Decorativo */}
           <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_0%,rgba(249,115,22,0.15),transparent_60%)] z-0" />
@@ -221,24 +229,27 @@ export function ShareStoryButton({
 
             <div className="text-center">
               <h2 className="text-2xl font-black italic tracking-tighter uppercase text-white drop-shadow-md">
-                {t.hall_of_fame.title}
+                {copy.recap}
               </h2>
               <div className="inline-block mt-1 px-4 py-0.5 bg-white/10 rounded-full border border-white/10 backdrop-blur-md">
-                <p className="text-orange-400 font-mono text-xs tracking-widest font-bold">
-                  SALA: {race.room_code}
+                <p className="text-orange-200 text-xs font-bold">
+                  {getFoodTypeLabel(race.food_type, language)} · {t.common.room} {race.room_code}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="w-full z-10 pb-4 flex flex-col items-center gap-2 mt-2">
-            <div className="bg-white text-black px-4 py-0.5 rounded-full font-black text-sm tracking-wide shadow-[0_0_20px_rgba(255,255,255,0.3)]">
-              rodiziorace.mechama.eu
-            </div>
-          </div>
-
-          {/* LISTA: Compactado space-y e padding dos cards para caber 8 */}
-          <div className="w-full space-y-2 z-10 flex-1 flex flex-col justify-start pb-4">
+          {metrics.length > 0 && (
+            <dl className="z-10 my-4 w-full space-y-1 rounded-xl border border-orange-400/30 bg-zinc-900/80 p-3 text-xs">
+              {metrics.map(({ label, value }) => (
+                <div key={label} className="grid grid-cols-2 gap-3">
+                  <dt className="text-zinc-300">{label}</dt>
+                  <dd className="break-words text-right font-bold text-orange-200">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className="z-10 mt-2 w-full space-y-2">
             {displayParticipants.map((p, i) => {
               const isWinner = p.items_eaten === maxScore && maxScore > 0;
               const team = TEAM_OPTIONS.find((t) => t.id === p.team);
@@ -252,13 +263,13 @@ export function ShareStoryButton({
                       : "border-white/5 bg-zinc-900/80 backdrop-blur-sm"
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 z-10">
+                  <div className="flex min-w-0 items-center gap-2.5 z-10">
                     <div className="text-2xl font-black italic w-6 text-center opacity-50">
                       #{i + 1}
                     </div>
 
-                    <div className="relative">
-                      {isImageAvatar(p.avatar) ? (
+                    <div className="relative shrink-0">
+                      {p.avatar && isImageAvatar(p.avatar) ? (
                         <img
                           src={getAvatarUrl(p.avatar)}
                           alt=""
@@ -270,11 +281,11 @@ export function ShareStoryButton({
                       )}
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <p
-                        className={`font-bold text-base leading-tight flex items-center gap-2 ${isWinner ? "text-white" : "text-zinc-200"}`}
+                        className={`flex min-w-0 items-center gap-2 text-base font-bold leading-tight ${isWinner ? "text-white" : "text-zinc-200"}`}
                       >
-                        {p.name}
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{p.name}</span>
                         {race.is_team_mode && team && (
                           <span
                             className={`text-[8px] px-1.5 py-0.5 rounded uppercase ${team.pillClass}`}
@@ -283,17 +294,15 @@ export function ShareStoryButton({
                           </span>
                         )}
                       </p>
-                      <p className="text-[8px] text-zinc-400 uppercase font-bold tracking-wider max-w-[220px] truncate">
-                        {isWinner
-                          ? "👑 " + t.hall_of_fame.legendary
-                          : MOTIVATIONAL_PHRASES[
-                              i % MOTIVATIONAL_PHRASES.length
-                            ]}
-                      </p>
+                      {isWinner && (
+                        <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-orange-200">
+                          {isTied ? copy.tied : copy.winner}
+                        </p>
+                      )}
                     </div>
                   </div>
 
-                  <div className="text-right z-10 pl-2">
+                  <div className="shrink-0 text-right z-10 pl-2">
                     <p
                       className={`text-xl font-black leading-none ${isWinner ? "text-orange-400" : "text-white"}`}
                     >
@@ -307,6 +316,9 @@ export function ShareStoryButton({
               );
             })}
           </div>
+          <p className="z-10 mt-5 border-t border-white/10 pt-3 text-center text-xs font-semibold tracking-wide text-zinc-300">
+            rodiziorace.mechama.eu
+          </p>
         </div>
       </div>
     </>
