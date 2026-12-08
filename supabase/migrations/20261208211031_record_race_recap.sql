@@ -27,7 +27,12 @@ BEGIN
 
   IF FOUND THEN
     INSERT INTO rodizio_analytics.race_score_events (race_id, participant_id, score_before, score_after)
-    VALUES (NEW.race_id, NEW.id, CASE WHEN TG_OP = 'INSERT' THEN 0 ELSE OLD.items_eaten END, NEW.items_eaten);
+    VALUES (
+      NEW.race_id,
+      NEW.id,
+      CASE WHEN TG_OP = 'INSERT' THEN 0 ELSE COALESCE(OLD.items_eaten, 0) END,
+      COALESCE(NEW.items_eaten, 0)
+    );
   END IF;
 
   RETURN NEW;
