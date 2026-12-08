@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Participant } from "@/types/database";
 import { Card } from "@/components/ui/card";
 import { getAvatarUrl, isGifAvatar, isImageAvatar } from "@/lib/utils/avatars";
@@ -95,7 +95,7 @@ function AvatarImage({
     <img
       src={avatarSrc}
       alt=""
-      className="block h-12 md:h-14 w-auto max-w-none object-contain"
+      className="block h-12 w-auto max-w-12 object-contain md:h-14 md:max-w-14"
     />
   );
 }
@@ -117,10 +117,9 @@ export function RaceTrack({
   const prevScoresRef = useRef<Record<string, number>>({});
   const burstId = useRef(0);
 
-  const scores = participants.map((p) => p.items_eaten);
-  const currentMax = scores.length > 0 ? Math.max(...scores) : 0;
-  const currentMin = scores.length > 0 ? Math.min(...scores) : 0;
-  const range = currentMax - currentMin || 1;
+  const currentMax = Math.max(0, ...participants.map((player) => player.items_eaten));
+  // Start every lane at zero and keep some track ahead of the leader in longer races.
+  const trackScoreLimit = Math.max(12, currentMax + 2);
 
   const sortedByEntry = [...participants].sort(
     (a, b) =>
@@ -153,10 +152,6 @@ export function RaceTrack({
 
   const trackSpeed = 1.9 / (1 + Math.min(currentMax, 10) / 10);
   const roadRef = useRef<HTMLDivElement | null>(null);
-  const [trackWidth, setTrackWidth] = useState(0);
-  const [runnerWidths, setRunnerWidths] = useState<Record<string, number>>({});
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const runnerRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const speedRef = useRef(0);
   const targetSpeedRef = useRef(0);
 
@@ -209,52 +204,14 @@ export function RaceTrack({
     };
   }, [enableAnimations]);
 
-  useEffect(() => {
-    const trackElement = trackRef.current;
-    if (!trackElement) return;
-
-    const measure = () => {
-      const { paddingLeft, paddingRight } = getComputedStyle(trackElement);
-      setTrackWidth(trackElement.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight));
-      const widths: Record<string, number> = {};
-
-      participants.forEach((participant) => {
-        const element = runnerRefs.current[participant.id];
-        if (element) {
-          widths[participant.id] = element.offsetWidth;
-        }
-      });
-
-      setRunnerWidths(widths);
-    };
-
-    const observer = new ResizeObserver(measure);
-    observer.observe(trackElement);
-
-    participants.forEach((participant) => {
-      const element = runnerRefs.current[participant.id];
-      if (element) {
-        observer.observe(element);
-      }
-    });
-
-    measure();
-
-    return () => observer.disconnect();
-  }, [participants, enableAnimations]);
-
-  const maxRunnerWidth = useMemo(() => {
-    const widths = Object.values(runnerWidths);
-    if (widths.length === 0) return 0;
-    return Math.max(...widths);
-  }, [runnerWidths]);
-
-  const minProgressOffset =
-    trackWidth > 0 ? Math.min((maxRunnerWidth / trackWidth) * 100, 100) : 0;
-
   return (
     <div className="space-y-3 w-full overflow-hidden">
       <style jsx global>{`
+        .race-runner {
+          --runner-width: min(8.5rem, 48cqw);
+          width: var(--runner-width);
+        }
+
         @keyframes run-bounce {
           0%,
           100% {
@@ -381,7 +338,7 @@ export function RaceTrack({
           className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-muted/75 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-muted-foreground transition hover:text-foreground"
         >
           {enableAnimations ? (
-            <Zap className="h-3 w-3 text-yellow-500 fill-yellow-500" />
+            <Zap className="size-3 shrink-0 fill-yellow-500 text-yellow-500" />
           ) : (
             <ZapOff className="h-3 w-3" />
           )}
@@ -400,7 +357,6 @@ export function RaceTrack({
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-[repeating-linear-gradient(45deg,#ef4444,#ef4444_8px,#fff_8px,#fff_16px)] opacity-30" />
 
         <div
-          ref={trackRef}
           className="py-6 pl-2 pr-12 space-y-1 relative min-h-[160px] bg-[#222]"
         >
           <div
@@ -424,11 +380,7 @@ export function RaceTrack({
           />
 
           {sortedByEntry.map((participant, index) => {
-            const relativeScore = participant.items_eaten - currentMin;
-            const progress = Math.min(
-              100,
-              Math.max(0, (relativeScore / range) * 100),
-            );
+            const progress = Math.max(0, participant.items_eaten) / trackScoreLimit;
             const isLeader =
               participant.items_eaten === currentMax && currentMax > 0;
             const namePart = participant.name.split(" ")[0];
@@ -439,47 +391,37 @@ export function RaceTrack({
             const burstKey = burstData?.id;
             const tailProgress = Math.min(1, Math.max(0, (participant.items_eaten - 10) / 8));
             const diffValue = burstData?.diff || 0;
-            const anchoredProgress =
-              minProgressOffset + (progress / 100) * (100 - minProgressOffset);
-
             return (
               <div
                 key={participant.id}
-                className="relative h-16 md:h-20 flex items-center"
+                className="@container relative flex h-16 items-center md:h-20"
               >
                 <div
-                  ref={(el) => {
-                    runnerRefs.current[participant.id] = el;
-                  }}
-                  className={`race-runner absolute flex items-center gap-1 ${
+                  className={`race-runner absolute flex items-center justify-end gap-1 ${
                     enableAnimations
                       ? "transition-[left] duration-700 ease-[var(--motion-race-ease)]"
                       : ""
                   }`}
                   style={{
-                    left: `${anchoredProgress}%`,
+                    left: `calc(${progress * 100}% + var(--runner-width) * ${1 - progress})`,
                     transform: "translateX(-100%)",
                     zIndex: isLeader ? 20 : 10,
                   }}
                 >
-                  <div className="flex flex-col p-1 text-right text-white">
+                  <div className="flex min-w-0 flex-col p-1 text-right text-white">
                     <span
-                      className="font-black uppercase leading-tight max-w-[100px] md:max-w-[140px] whitespace-normal break-words"
+                      className="font-black uppercase leading-tight"
                       style={{ fontSize: `${nameFontSize}px` }}
                     >
-                      <span className="inline-flex items-center justify-end gap-1">
+                      <span className="flex min-w-0 items-center justify-end gap-1">
                         {isLeader && (
-                          <Trophy aria-hidden="true" className="h-3 w-3 text-yellow-500 fill-yellow-500" />
+                          <Trophy aria-hidden="true" className="size-3 shrink-0 fill-yellow-500 text-yellow-500" />
                         )}
                         {participant.is_vip && (
                           <Gem aria-hidden="true" className="size-3 shrink-0 text-sky-300" />
                         )}
                         <span
-                          className={
-                            isTeamMode && participant.team
-                              ? (TEAM_COLORS[participant.team] ?? "")
-                              : ""
-                          }
+                          className={`min-w-0 truncate ${isTeamMode && participant.team ? TEAM_COLORS[participant.team] ?? "" : ""}`}
                         >
                           {namePart}
                         </span>
@@ -495,7 +437,7 @@ export function RaceTrack({
                   </div>
 
                   <div
-                    className={`relative shrink-0 w-fit h-12 md:h-14 flex items-center justify-start ${
+                    className={`relative flex size-12 shrink-0 items-center justify-end md:size-14 ${
                       enableAnimations ? "animate-avatar" : ""
                     }`}
                     style={{
