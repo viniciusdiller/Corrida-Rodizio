@@ -5,13 +5,10 @@ import { useEffect, useRef } from "react";
 const WIDTH = 154;
 const HEIGHT = 54;
 const ANCHOR = WIDTH - 8;
-const STEPS = 28;
-
-const FEATHER_LAYERS = [
-  { width: 1.42, blur: "blur(4px)", opacity: 0.34 },
-  { width: 1.1, blur: "blur(2px)", opacity: 0.54 },
-  { width: 0.74, blur: "blur(1px)", opacity: 0.76 },
-];
+function fade(value: number) {
+  const ratio = Math.min(1, Math.max(0, value));
+  return ratio * ratio * (3 - 2 * ratio);
+}
 
 export function RaceSpeedTail({ score, boosted, leader }: {
   score: number;
@@ -30,13 +27,8 @@ export function RaceSpeedTail({ score, boosted, leader }: {
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
 
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(WIDTH * scale);
-    canvas.height = Math.round(HEIGHT * scale);
-    context.scale(canvas.width / WIDTH, canvas.height / HEIGHT);
-
-    const center = new Float32Array(STEPS + 1);
-    const thickness = new Float32Array(STEPS + 1);
+    const pixels = context.createImageData(WIDTH, HEIGHT);
+    const data = pixels.data;
     let frame = 0;
     let lastTime: number | null = null;
     let phase = 0;
@@ -52,40 +44,33 @@ export function RaceSpeedTail({ score, boosted, leader }: {
       phase += (6.2 + 2 * boost) * elapsed;
 
       const length = 108 + Math.min(current.score - 11, 12) + boost * 21 + Math.sin(phase * 0.7) * 3;
-      const step = length / STEPS;
-      for (let index = 0; index <= STEPS; index++) {
-        const progress = index / STEPS;
+      const peakAlpha = 113 + boost * 46;
+      data.fill(0);
+
+      // Feather each cross-section directly so the softness is consistent across browsers.
+      for (let x = Math.max(0, Math.ceil(ANCHOR - length)); x < ANCHOR; x++) {
+        const distance = ANCHOR - x;
+        const progress = distance / length;
         const bend = Math.sin(phase - progress * 9.8) * (11 + 3 * boost)
           + Math.sin(phase * 1.55 - progress * 16) * 1.4;
-        center[index] = HEIGHT / 2 + bend * Math.sin(progress * Math.PI / 2);
-        thickness[index] = (9 + 3 * boost) * (1 - progress) ** 1.25;
+        const center = HEIGHT / 2 + bend * Math.sin(progress * Math.PI / 2);
+        const radius = 3 + (12 + 3 * boost) * (1 - progress);
+        const opacity = peakAlpha * fade(distance / 23) * fade((1 - progress) / 0.62);
+        const red = current.leader ? 249 - 45 * progress : 179 - 46 * progress;
+        const green = current.leader ? 165 - 80 * progress : 198 - 45 * progress;
+        const blue = current.leader ? 99 - 55 * progress : 218 - 38 * progress;
+
+        for (let y = Math.max(0, Math.ceil(center - radius)); y < Math.min(HEIGHT, center + radius); y++) {
+          const index = (y * WIDTH + x) * 4;
+          const feather = 1 - ((y + 0.5 - center) / radius) ** 2;
+          data[index] = red;
+          data[index + 1] = green;
+          data[index + 2] = blue;
+          data[index + 3] = opacity * Math.max(0, feather) ** 3;
+        }
       }
 
-      context.clearRect(0, 0, WIDTH, HEIGHT);
-      const color = context.createLinearGradient(ANCHOR - length, 0, ANCHOR, 0);
-      color.addColorStop(0, "transparent");
-      color.addColorStop(0.27, current.leader ? "#f66a2650" : "#b9d9f852");
-      color.addColorStop(0.64, current.leader ? "#ff9e4dbe" : "#dcefffad");
-      color.addColorStop(1, current.leader ? "#ffe8a6" : "#fff8e6");
-      context.fillStyle = color;
-
-      for (const layer of FEATHER_LAYERS) {
-        context.filter = layer.blur;
-        context.globalAlpha = layer.opacity * (0.78 + boost * 0.22);
-        context.beginPath();
-        context.moveTo(ANCHOR, center[0] - thickness[0] * layer.width);
-
-        for (let index = 1; index <= STEPS; index++) {
-          context.lineTo(ANCHOR - index * step, center[index] - thickness[index] * layer.width);
-        }
-        for (let index = STEPS - 1; index >= 0; index--) {
-          context.lineTo(ANCHOR - index * step, center[index] + thickness[index] * layer.width);
-        }
-
-        context.closePath();
-        context.fill();
-      }
-
+      context.putImageData(pixels, 0, 0);
       frame = requestAnimationFrame(draw);
     }
 
@@ -96,10 +81,11 @@ export function RaceSpeedTail({ score, boosted, leader }: {
   return (
     <canvas
       ref={canvasRef}
+      width={WIDTH}
+      height={HEIGHT}
       aria-hidden="true"
       data-boosted={boosted}
-      className="race-speed-trail pointer-events-none absolute right-[calc(100%-1.5rem)] top-[72%] -translate-y-1/2"
-      style={{ width: WIDTH, height: HEIGHT }}
+      className="race-speed-trail pointer-events-none absolute right-[calc(100%-clamp(2rem,46%,3.5rem))] top-[65%] -translate-y-1/2"
     />
   );
 }
