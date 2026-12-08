@@ -117,9 +117,10 @@ export function RaceTrack({
   const prevScoresRef = useRef<Record<string, number>>({});
   const burstId = useRef(0);
 
-  const currentMax = Math.max(0, ...participants.map((player) => player.items_eaten));
-  // Start every lane at zero and keep some track ahead of the leader in longer races.
-  const trackScoreLimit = Math.max(12, currentMax + 2);
+  const scores = participants.map((player) => Math.max(0, player.items_eaten));
+  const currentMax = Math.max(0, ...scores);
+  const trackStart = scores.length ? Math.min(...scores) / 3 : 0;
+  const trackScoreSpan = Math.max(12, currentMax + 2 - trackStart);
 
   const sortedByEntry = [...participants].sort(
     (a, b) =>
@@ -380,7 +381,7 @@ export function RaceTrack({
           />
 
           {sortedByEntry.map((participant, index) => {
-            const progress = Math.max(0, participant.items_eaten) / trackScoreLimit;
+            const progress = (Math.max(0, participant.items_eaten) - trackStart) / trackScoreSpan;
             const isLeader =
               participant.items_eaten === currentMax && currentMax > 0;
             const namePart = participant.name.split(" ")[0];
