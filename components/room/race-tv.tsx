@@ -133,7 +133,7 @@ export function RaceTv({ race, participants, motion, returnAsSpectator }: {
   }
 
   return (
-    <main ref={screen} className="min-h-dvh overflow-y-auto bg-background px-4 py-4 text-foreground sm:px-7 lg:px-10 lg:py-7">
+    <main ref={screen} className="min-h-dvh bg-background [&:fullscreen]:h-dvh [&:fullscreen]:overflow-y-auto px-4 py-4 text-foreground sm:px-7 lg:px-10 lg:py-7">
       <div className="mx-auto max-w-[105rem] space-y-4 sm:space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4 sm:pb-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">

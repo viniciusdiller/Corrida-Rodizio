@@ -152,6 +152,9 @@ export function RaceTrack({
         .race-track-compact {
           --race-tv-lane-height: clamp(2.5rem, (100dvh - 22rem) / 9, 4.5rem);
         }
+        .race-track-compact [data-slot="card"] {
+          padding-block: 0;
+        }
         .race-track-compact .race-track-lane {
           height: var(--race-tv-lane-height);
         }
