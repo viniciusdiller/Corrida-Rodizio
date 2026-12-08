@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Participant } from "@/types/database";
 import { Card } from "@/components/ui/card";
 import { getAvatarUrl, isGifAvatar, isImageAvatar } from "@/lib/utils/avatars";
@@ -201,22 +201,61 @@ export function RaceTrack({
           animation: run-bounce 0.6s infinite ease-in-out;
         }
 
-        @keyframes speed-streak {
-          0% {
-            opacity: 0.2;
-            transform: translateX(0) scaleX(0.6);
+        @keyframes race-trail-wave {
+          0%, 100% {
+            transform: translateY(0) skewY(-4deg) scaleX(0.94);
+          }
+          25% {
+            transform: translateY(-2px) skewY(4deg) scaleX(1);
           }
           50% {
-            opacity: 0.6;
-            transform: translate(-6px, -2px) scaleX(1);
+            transform: translateY(0) skewY(6deg) scaleX(0.96);
           }
-          100% {
-            opacity: 0.2;
-            transform: translateX(-10px) scaleX(0.6);
+          75% {
+            transform: translateY(2px) skewY(-3deg) scaleX(0.9);
           }
         }
-        .animate-streak {
-          animation: speed-streak 0.7s infinite ease-in-out;
+        .race-speed-trail {
+          scale: 0.88 1;
+          transform-origin: right center;
+          transition: opacity 300ms ease-out, scale 400ms ease-out;
+        }
+        .race-speed-trail[data-boosted="true"] {
+          scale: 1.18 1;
+        }
+        .race-trail-smear {
+          position: absolute;
+          inset: 3px 0;
+          filter: blur(2px);
+          mask-image: linear-gradient(to left, #000 10%, #0009 36%, transparent 95%);
+          transform-origin: right center;
+          animation: race-trail-wave 2.4s infinite ease-in-out;
+        }
+        .race-trail-silhouette {
+          display: block;
+          width: 100%;
+          height: 100%;
+          background: currentColor;
+          mask: var(--race-trail-avatar) center / 100% 100% no-repeat;
+          opacity: 0.55;
+        }
+        .race-trail-streak {
+          position: absolute;
+          right: 0;
+          top: 10%;
+          width: 94%;
+          height: 3px;
+          border-radius: 100% 22% 78% 12%;
+          background: linear-gradient(to left, currentColor, transparent);
+          transform-origin: right center;
+          animation: race-trail-wave 1.8s infinite ease-in-out;
+        }
+        .race-trail-streak + .race-trail-streak {
+          top: 85%;
+          width: 78%;
+          height: 2px;
+          opacity: 0.64;
+          animation-delay: -900ms;
         }
 
         /* animate-glow (A BOLHA) FOI REMOVIDA DAQUI */
@@ -359,6 +398,7 @@ export function RaceTrack({
             const burstKey = burstData?.id;
             const tailProgress = Math.min(1, Math.max(0, (participant.items_eaten - 10) / 8));
             const diffValue = burstData?.diff || 0;
+            const avatar = participant.avatar && isImageAvatar(participant.avatar) ? participant.avatar : null;
             return (
               <div
                 key={participant.id}
@@ -377,7 +417,7 @@ export function RaceTrack({
                     zIndex: isLeader ? 20 : 10,
                   }}
                 >
-                  <div className="flex flex-col p-1 text-right text-white">
+                  <div className="relative z-10 flex flex-col p-1 text-right text-white">
                     <span
                       className="font-black uppercase leading-tight max-w-[100px] md:max-w-[140px] whitespace-normal break-words"
                       style={{ fontSize: `${nameFontSize}px` }}
@@ -410,7 +450,7 @@ export function RaceTrack({
                   </div>
 
                   <div
-                    className={`relative shrink-0 w-fit h-12 md:h-14 flex items-center justify-start ${
+                    className={`relative isolate shrink-0 w-fit h-12 md:h-14 flex items-center justify-start ${
                       moving ? "animate-avatar" : ""
                     }`}
                     style={{
@@ -463,33 +503,21 @@ export function RaceTrack({
 
                     {moving && participant.items_eaten > 10 && (
                       <span
-                        className={`race-speed-trail pointer-events-none absolute inset-0 transition-opacity duration-300 ${burstKey ? "opacity-100" : "opacity-40"}`}
                         aria-hidden="true"
+                        data-boosted={Boolean(burstKey)}
+                        className={`race-speed-trail pointer-events-none absolute right-[calc(100%-1rem)] top-1/2 h-7 -translate-y-1/2 md:h-9 ${isLeader ? "text-orange-300" : "text-white/75"} ${burstKey ? "opacity-100" : "opacity-40"}`}
+                        style={{ width: `${64 + tailProgress * 42}px` }}
                       >
-                        <span
-                          className={`pointer-events-none absolute right-full top-[35%] h-2 translate-x-4 rounded-full bg-gradient-to-l ${
-                            isLeader
-                              ? "from-orange-400/70 via-orange-200/30"
-                              : "from-white/40 via-white/10"
-                          } to-transparent md:h-2.5 animate-streak -z-10`}
-                          style={{ width: `${40 + tailProgress * 60}px` }}
-                        />
-                        <span
-                          className={`pointer-events-none absolute right-full top-1/2 h-1.5 -translate-y-1/2 translate-x-5 rounded-full bg-gradient-to-l ${
-                            isLeader
-                              ? "from-orange-300/60 via-orange-200/25"
-                              : "from-white/30 via-white/10"
-                          } to-transparent md:h-2 animate-streak [animation-delay:150ms] -z-10`}
-                          style={{ width: `${30 + tailProgress * 50}px` }}
-                        />
-                        <span
-                          className={`pointer-events-none absolute right-full top-[65%] h-1 translate-x-6 rounded-full bg-gradient-to-l ${
-                            isLeader
-                              ? "from-orange-300/50 via-orange-200/20"
-                              : "from-white/20 via-white/10"
-                          } to-transparent md:h-1.5 animate-streak [animation-delay:300ms] -z-10`}
-                          style={{ width: `${22 + tailProgress * 40}px` }}
-                        />
+                        {avatar && !/\.jpe?g$/i.test(avatar) && (
+                          <span className="race-trail-smear">
+                            <span
+                              className="race-trail-silhouette"
+                              style={{ "--race-trail-avatar": `url("${getAvatarUrl(avatar)}")` } as CSSProperties}
+                            />
+                          </span>
+                        )}
+                        <span className="race-trail-streak" />
+                        <span className="race-trail-streak" />
                       </span>
                     )}
 
@@ -498,9 +526,9 @@ export function RaceTrack({
                       // AQUI: Só usa animate-pop se estiver no momento do burst. Se não, nenhuma animação de classe.
                       className={`z-10 ${enableAnimations && burstKey ? "animate-pop" : ""}`}
                     >
-                      {participant.avatar && isImageAvatar(participant.avatar) ? (
+                      {avatar ? (
                         <AvatarImage
-                          avatar={participant.avatar}
+                          avatar={avatar}
                           enableAnimations={moving}
                         />
                       ) : (
