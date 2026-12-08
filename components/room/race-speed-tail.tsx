@@ -39,18 +39,19 @@ function fade(value: number) {
   return ratio * ratio * (3 - 2 * ratio);
 }
 
-export function RaceSpeedTail({ score, boosted, avatar }: {
+export function RaceSpeedTail({ score, boosted, avatar, leader }: {
   score: number;
   boosted: boolean;
   avatar: string | null;
+  leader: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const settings = useRef({ score, boosted });
+  const settings = useRef({ score, boosted, leader });
   const color = useRef<readonly [number, number, number]>(DEFAULT_COLOR);
 
   useEffect(() => {
-    settings.current = { score, boosted };
-  }, [score, boosted]);
+    settings.current = { score, boosted, leader };
+  }, [score, boosted, leader]);
 
   useEffect(() => {
     color.current = DEFAULT_COLOR;
@@ -86,7 +87,7 @@ export function RaceSpeedTail({ score, boosted, avatar }: {
       phase += (6.2 + 2 * boost) * elapsed;
 
       const length = 108 + Math.min(current.score - 11, 12) + boost * 21 + Math.sin(phase * 0.7) * 3;
-      const peakAlpha = 113 + boost * 46;
+      const peakAlpha = (current.leader ? 125 : 113) + boost * 46;
       const [red, green, blue] = color.current;
       data.fill(0);
 
@@ -96,16 +97,24 @@ export function RaceSpeedTail({ score, boosted, avatar }: {
         const progress = distance / length;
         const bend = Math.sin(phase - progress * 9.8) * (11 + 3 * boost)
           + Math.sin(phase * 1.55 - progress * 16) * 1.4;
-        const center = HEIGHT / 2 + bend * Math.sin(progress * Math.PI / 2);
+        const center = HEIGHT / 2 + bend * Math.sin(progress * Math.PI / 2)
+          - (current.leader ? progress * 5 : 0);
         const radius = 3 + (12 + 3 * boost) * (1 - progress);
+        const flame = current.leader
+          ? Math.max(0, Math.sin(phase * 1.8 - progress * 18)) ** 3 * Math.sin(Math.PI * progress)
+          : 0;
+        const upperRadius = radius + flame * (13 + boost * 4);
         const opacity = peakAlpha * fade(distance / 23) * fade((1 - progress) / 0.62);
 
-        for (let y = Math.max(0, Math.ceil(center - radius)); y < Math.min(HEIGHT, center + radius); y++) {
+        const flameStrength = current.leader ? fade(distance / 20) * (0.62 + 0.38 * flame) : 0;
+        for (let y = Math.max(0, Math.ceil(center - upperRadius)); y < Math.min(HEIGHT, center + radius); y++) {
           const index = (y * WIDTH + x) * 4;
-          const feather = 1 - ((y + 0.5 - center) / radius) ** 2;
-          data[index] = red;
-          data[index + 1] = green;
-          data[index + 2] = blue;
+          const offset = y + 0.5 - center;
+          const feather = 1 - (offset / (offset < 0 ? upperRadius : radius)) ** 2;
+          const heat = flameStrength * fade((-offset / upperRadius - 0.15) / 0.5);
+          data[index] = red + (255 - red) * heat;
+          data[index + 1] = green + (148 - green) * heat;
+          data[index + 2] = blue + (42 - blue) * heat;
           data[index + 3] = opacity * Math.max(0, feather) ** 3;
         }
       }

@@ -99,6 +99,7 @@ export function RaceTrack({
 
   const scores = participants.map((player) => Math.max(0, player.items_eaten));
   const currentMax = Math.max(0, ...scores);
+  const hasOutrightLeader = scores.filter((score) => score === currentMax).length === 1;
   const trackStart = scores.length ? Math.min(...scores) / 3 : 0;
   const trackScoreSpan = Math.max(12, currentMax + 2 - trackStart);
 
@@ -445,7 +446,12 @@ export function RaceTrack({
                     )}
 
                     {moving && participant.items_eaten > 10 && (
-                      <RaceSpeedTail score={participant.items_eaten} boosted={Boolean(burstKey)} avatar={avatar} />
+                      <RaceSpeedTail
+                        score={participant.items_eaten}
+                        boosted={Boolean(burstKey)}
+                        avatar={avatar}
+                        leader={isLeader && hasOutrightLeader}
+                      />
                     )}
 
                     {/* AVATAR COM animate-pop, MAS SEM O GLOW (BOLHA) */}
