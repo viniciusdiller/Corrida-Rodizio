@@ -3,11 +3,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Participant } from "@/types/database";
 import { Card } from "@/components/ui/card";
-import { getAvatarUrl, isGifAvatar, isImageAvatar } from "@/lib/utils/avatars";
+import { isImageAvatar } from "@/lib/utils/avatars";
 import { Gem, Trophy, Zap, ZapOff } from "lucide-react";
 import { useLanguage } from "@/contexts/language-context";
 import type { RaceMotion } from "@/lib/hooks/use-race-motion";
 import { RaceSpeedTail } from "@/components/room/race-speed-tail";
+import { RaceAvatar } from "@/components/room/race-avatar";
 
 const TEAM_COLORS: Record<string, string> = {
   AZUL: "text-blue-400",
@@ -16,69 +17,16 @@ const TEAM_COLORS: Record<string, string> = {
   AMARELA: "text-yellow-400",
 };
 
-// Opções de emojis para as partículas
-const DASH_PARTICLES_OPTIONS = ["💨", "🔥", "✨", "⚡", "🌟", "💥"];
-
-// Tipo para armazenar os dados fixos da animação
-type BurstEffect = {
+type ScoreEffect = {
   id: number;
   diff: number;
-  particles: Array<{
-    emoji: string;
-    yDir: number;
-    rotDir: number;
-    delay: number;
-  }>;
+  startedAt: number;
 };
 
 interface RaceTrackProps {
   participants: Participant[];
   isTeamMode: boolean;
   motion: RaceMotion;
-}
-
-function AvatarImage({
-  avatar,
-  enableAnimations,
-}: {
-  avatar: string;
-  enableAnimations: boolean;
-}) {
-  const isGif = isGifAvatar(avatar);
-  const [still, setStill] = useState<{ avatar: string; url: string } | null>(null);
-
-  useEffect(() => {
-    if (!isGif || enableAnimations || still?.avatar === avatar) {
-      return;
-    }
-
-    const image = new Image();
-    image.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      ctx.drawImage(image, 0, 0);
-      setStill({ avatar, url: canvas.toDataURL("image/png") });
-    };
-    image.src = getAvatarUrl(avatar);
-    return () => { image.onload = null; };
-  }, [avatar, enableAnimations, isGif, still]);
-
-  const avatarSrc = !enableAnimations && isGif
-    ? (still?.avatar === avatar ? still.url : null)
-    : getAvatarUrl(avatar);
-
-  if (!avatarSrc) return <span aria-hidden="true" className="block size-12 md:size-14" />;
-
-  return (
-    <img
-      src={avatarSrc}
-      alt=""
-      className="block h-12 md:h-14 w-auto max-w-none object-contain"
-    />
-  );
 }
 
 export function RaceTrack({
@@ -89,9 +37,8 @@ export function RaceTrack({
   const { enabled: enableAnimations, moving, reducedMotion: prefersReducedMotion } = motion;
   const { t } = useLanguage();
 
-  // Armazena timestamp e as partículas geradas
   const [effectTrigger, setEffectTrigger] = useState<
-    Record<string, BurstEffect>
+    Record<string, ScoreEffect>
   >({});
 
   const prevScoresRef = useRef<Record<string, number>>({});
@@ -110,7 +57,7 @@ export function RaceTrack({
 
   useEffect(() => {
     const nextScores: Record<string, number> = {};
-    const gains: Record<string, BurstEffect> = {};
+    const gains: Record<string, ScoreEffect> = {};
 
     for (const player of participants) {
       const previous = prevScoresRef.current[player.id];
@@ -119,12 +66,7 @@ export function RaceTrack({
       gains[player.id] = {
         id: ++burstId.current,
         diff: player.items_eaten - previous,
-        particles: Array.from({ length: 4 }, (_, index) => ({
-          emoji: DASH_PARTICLES_OPTIONS[Math.floor(Math.random() * DASH_PARTICLES_OPTIONS.length)],
-          yDir: (index % 2 === 0 ? -1 : 1) * (10 + Math.random() * 20),
-          rotDir: Math.random() * 360,
-          delay: Math.random() * 0.18,
-        })),
+        startedAt: performance.now(),
       };
     }
 
@@ -203,24 +145,6 @@ export function RaceTrack({
           animation: run-bounce 0.6s infinite ease-in-out;
         }
 
-        /* animate-glow (A BOLHA) FOI REMOVIDA DAQUI */
-
-        /* Partículas Voando (Dash) */
-        @keyframes particle-fly {
-          0% {
-            opacity: 1;
-            transform: translate(0, 0) scale(0.5) rotate(0deg);
-          }
-          100% {
-            opacity: 0;
-            transform: translate(-60px, var(--y-dir)) scale(1.5)
-              rotate(var(--rot-dir));
-          }
-        }
-        .animate-particle {
-          animation: particle-fly 0.72s ease-out forwards;
-        }
-
         /* Floating Number (+1) */
         @keyframes float-up {
           0% {
@@ -237,7 +161,7 @@ export function RaceTrack({
           }
         }
         .animate-float {
-          animation: float-up 0.95s ease-out forwards;
+          animation: float-up 1s ease-out forwards;
         }
 
         /* Shake/Pop Effect (Mantido!) */
@@ -425,30 +349,10 @@ export function RaceTrack({
                       </span>
                     )}
 
-                    {/* ANIMAÇÃO 3: Partículas Fixas */}
-                    {enableAnimations && burstData && burstData.particles && (
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
-                        {burstData.particles.map((p, i) => (
-                          <span
-                            key={`part-${burstKey}-${i}`}
-                            className="absolute text-sm animate-particle"
-                            style={{
-                              ["--y-dir" as any]: `${p.yDir}px`,
-                              ["--rot-dir" as any]: `${p.rotDir}deg`,
-                              animationDelay: `${p.delay}s`,
-                              left: "20%",
-                            }}
-                          >
-                            {p.emoji}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
                     {moving && participant.items_eaten > 10 && (
                       <RaceSpeedTail
                         score={participant.items_eaten}
-                        boosted={Boolean(burstKey)}
+                        boostStartedAt={burstData?.startedAt ?? null}
                         avatar={avatar}
                         leader={isLeader && hasOutrightLeader}
                       />
@@ -460,9 +364,10 @@ export function RaceTrack({
                       className={`z-10 ${enableAnimations && burstKey ? "animate-pop" : ""}`}
                     >
                       {avatar ? (
-                        <AvatarImage
+                        <RaceAvatar
                           avatar={avatar}
-                          enableAnimations={moving}
+                          moving={moving}
+                          boostStartedAt={burstData?.startedAt ?? null}
                         />
                       ) : (
                         <span className="inline-flex h-12 min-w-12 items-center justify-center rounded-full bg-white/10 px-2 text-lg md:h-14 md:min-w-14" />

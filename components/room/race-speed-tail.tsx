@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { getAvatarUrl } from "@/lib/utils/avatars";
+import { raceSpeedBoost } from "./race-speed-boost";
 
 const WIDTH = 154;
 const HEIGHT = 54;
@@ -39,19 +40,19 @@ function fade(value: number) {
   return ratio * ratio * (3 - 2 * ratio);
 }
 
-export function RaceSpeedTail({ score, boosted, avatar, leader }: {
+export function RaceSpeedTail({ score, boostStartedAt, avatar, leader }: {
   score: number;
-  boosted: boolean;
+  boostStartedAt: number | null;
   avatar: string | null;
   leader: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const settings = useRef({ score, boosted, leader });
+  const settings = useRef({ score, boostStartedAt, leader });
   const color = useRef<readonly [number, number, number]>(DEFAULT_COLOR);
 
   useEffect(() => {
-    settings.current = { score, boosted, leader };
-  }, [score, boosted, leader]);
+    settings.current = { score, boostStartedAt, leader };
+  }, [score, boostStartedAt, leader]);
 
   useEffect(() => {
     color.current = DEFAULT_COLOR;
@@ -75,7 +76,6 @@ export function RaceSpeedTail({ score, boosted, avatar, leader }: {
     let frame = 0;
     let lastTime: number | null = null;
     let phase = 0;
-    let boost = 0;
 
     function draw(time: number) {
       if (!context) return;
@@ -83,8 +83,8 @@ export function RaceSpeedTail({ score, boosted, avatar, leader }: {
       lastTime = time;
 
       const current = settings.current;
-      boost += ((current.boosted ? 1 : 0) - boost) * (1 - Math.exp(-8 * elapsed));
-      phase += (6.2 + 2 * boost) * elapsed;
+      const boost = raceSpeedBoost(current.boostStartedAt, time);
+      phase += 6.2 * (1 + raceSpeedBoost(current.boostStartedAt, time - elapsed * 500)) * elapsed;
 
       const length = 108 + Math.min(current.score - 11, 12) + boost * 21 + Math.sin(phase * 0.7) * 3;
       const peakAlpha = (current.leader ? 125 : 113) + boost * 46;
@@ -133,7 +133,7 @@ export function RaceSpeedTail({ score, boosted, avatar, leader }: {
       width={WIDTH}
       height={HEIGHT}
       aria-hidden="true"
-      data-boosted={boosted}
+      data-boosted={boostStartedAt !== null}
       className="race-speed-trail pointer-events-none absolute right-[calc(100%-clamp(2rem,46%,3.5rem))] top-[65%] -translate-y-1/2"
     />
   );
