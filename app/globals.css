@@ -194,6 +194,12 @@ body[data-tour-running="true"] *:not(.tour-allow-motion):not(.tour-allow-motion 
   100% { opacity: 0; transform: translate(-50%, -13px) scale(0.96); }
 }
 
+@keyframes race-speed-lines {
+  0% { opacity: 0.2; transform: translateX(4px) scaleX(0.75); }
+  32% { opacity: 0.85; }
+  100% { opacity: 0.15; transform: translateX(-8px) scaleX(1); }
+}
+
 .race-road-texture {
   background-image: radial-gradient(rgb(255 255 255 / 13%) 1px, transparent 1px);
   background-size: 15px 15px;
@@ -227,6 +233,19 @@ body[data-tour-running="true"] *:not(.tour-allow-motion):not(.tour-allow-motion 
   }
   .race-score-gain {
     animation: race-score-rise 760ms var(--motion-ease-out) both;
+  }
+  .race-speed-lines {
+    position: absolute;
+    inset-inline-end: 72%;
+    top: 28%;
+    width: 2.75rem;
+    height: 1.15rem;
+    background:
+      linear-gradient(90deg, transparent, #fde68a) right 1px top 2px / 64% 1px no-repeat,
+      linear-gradient(90deg, transparent, #fbbf24) right center / 100% 2px no-repeat,
+      linear-gradient(90deg, transparent, #fde68a) right 4px bottom 2px / 78% 1px no-repeat;
+    transform-origin: right center;
+    animation: race-speed-lines 650ms linear infinite;
   }
 }
 

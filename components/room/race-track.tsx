@@ -152,7 +152,7 @@ export function RaceTrack({ participants, isTeamMode, viewerLoginCode }: RaceTra
                   className="race-runner absolute inset-y-0 left-0 flex items-center justify-end gap-1.5 px-1"
                   style={{ "--race-progress": progress, "--race-stride-delay": `${index * -90}ms` } as CSSProperties}
                 >
-                  <div className="min-w-0 text-right">
+                  <div className="relative z-10 min-w-0 text-right">
                     <div className="flex items-center justify-end gap-1">
                       {leader && <Trophy aria-hidden="true" className="size-3 shrink-0 text-amber-300" />}
                       {player.is_vip && <span aria-hidden="true" className="shrink-0 text-[10px]">💎</span>}
@@ -165,6 +165,9 @@ export function RaceTrack({ participants, isTeamMode, viewerLoginCode }: RaceTra
                     </span>
                   </div>
                   <span className="relative shrink-0">
+                    {animate && player.items_eaten > 10 && (
+                      <span className="race-speed-lines pointer-events-none" aria-hidden="true" />
+                    )}
                     <RunnerAvatar avatar={player.avatar} animate={animate} />
                     {burst && (
                       <span
